@@ -1,8 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
+import ValuesRing from '../components/ValuesRing.astro';
 import {
-  site, nav, lifecycle, objectives, services, phases, piValue, values, compliance, onboarding, studyAreas,
+  site, nav, lifecycle, objectives, services, phases, piValue, compliance, onboarding, studyAreas,
 } from '../data/site';
+
+// Simple line icons (brand rule: line icons in brand teal, always paired with a label).
+const icons: Record<string, string> = {
+  search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5"/>',
+  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M9 14l2 2 4-4"/>',
+  calendar: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  people: '<circle cx="9" cy="8.5" r="3"/><circle cx="16.5" cy="9.5" r="2.5"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5M14.5 14.6c.6-.4 1.3-.6 2-.6 2.2 0 3.8 1.5 4.2 4"/>',
+  chart: '<path d="M4 20V4M4 20h16"/><path d="M8 16v-4M12 16V8M16 16v-6"/>',
+};
 
 const year = new Date().getFullYear();
 const mail = (subject: string) =>
@@ -38,11 +48,7 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
         <div>
           <span class="eyebrow">Site Management Organization</span>
           <h1 id="hero-title">Strong clinical leadership, professional research operations.</h1>
-          <p class="lead">
-            We bridge the gap between clinical expertise and operational execution, giving Principal
-            Investigators and research sites the infrastructure to run clinical trials, and giving
-            sponsors and CROs a reliable partner to run them with.
-          </p>
+          <p class="lead">You lead the science. We run everything around it.</p>
           <div class="hero-actions">
             <a class="btn btn--primary" href="#investigators">Become an affiliated investigator</a>
             <a class="btn btn--ghost" href="#contact">Partner as a sponsor or CRO</a>
@@ -51,12 +57,14 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
         <figure class="ring">
           <svg viewBox="0 0 400 400" role="img" aria-labelledby="ring-title ring-desc">
             <title id="ring-title">The 360 network</title>
-            <desc id="ring-desc">360 Research Partners sits at the hub, connected to affiliated investigators and clinical research sites around it.</desc>
-            <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--brand-light)" stroke-width="2" />
-            {nodes.map((n) => <line x1={cx} y1={cy} x2={n.x} y2={n.y} stroke="var(--brand-light)" stroke-width="2" />)}
-            {nodes.map((n) => (
-              <circle cx={n.x} cy={n.y} r={n.accent ? 18 : 13} fill={n.accent ? 'var(--accent)' : 'var(--brand-mid)'} />
-            ))}
+            <desc id="ring-desc">360 Research Partners at the hub, connected to affiliated investigators and research sites.</desc>
+            <g class="ring-spin">
+              <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--brand-light)" stroke-width="2" />
+              {nodes.map((n) => <line x1={cx} y1={cy} x2={n.x} y2={n.y} stroke="var(--brand-light)" stroke-width="2" />)}
+              {nodes.map((n) => (
+                <circle cx={n.x} cy={n.y} r={n.accent ? 18 : 13} fill={n.accent ? 'var(--accent)' : 'var(--brand-mid)'} />
+              ))}
+            </g>
             <circle cx={cx} cy={cy} r="58" fill="var(--brand-deep)" />
             <text x={cx} y={cy + 12} text-anchor="middle" class="ring-hub">360</text>
           </svg>
@@ -72,10 +80,12 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
     <!-- About -->
     <section id="about" class="section" aria-labelledby="about-title">
       <div class="container">
-        <span class="eyebrow">About us</span>
-        <h2 id="about-title">A Site Management Organization built around the full study lifecycle.</h2>
-        <p class="lead">{site.description}</p>
-        <ol class="lifecycle">
+        <div class="reveal">
+          <span class="eyebrow">About us</span>
+          <h2 id="about-title">Built around the full study lifecycle.</h2>
+          <p class="lead">{site.description}</p>
+        </div>
+        <ol class="lifecycle reveal">
           {lifecycle.map((step, i) => (
             <li>
               <span class="lifecycle-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
@@ -83,12 +93,11 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
             </li>
           ))}
         </ol>
-
-        <div class="objectives">
-          <h3>Our core objectives</h3>
-          <ol>
-            {objectives.map((o) => <li>{o}</li>)}
-          </ol>
+        <div class="objectives reveal">
+          <h3>What we work toward</h3>
+          <ul class="chips">
+            {objectives.map((o) => <li class="chip">{o}</li>)}
+          </ul>
         </div>
       </div>
     </section>
@@ -96,33 +105,31 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
     <!-- Model -->
     <section id="model" class="section section--sage" aria-labelledby="model-title">
       <div class="container">
-        <span class="eyebrow">The model</span>
-        <h2 id="model-title">One operational partner between sponsors and investigators.</h2>
-        <p class="lead">
-          Sponsors and CROs bring the trials. Affiliated Principal Investigators lead them medically.
-          360 Research Partners manages the operations in between, with every responsibility
-          documented in the affiliation and management agreements.
-        </p>
-        <ol class="tiers" aria-label="Partnership structure">
+        <div class="reveal">
+          <span class="eyebrow">The model</span>
+          <h2 id="model-title">One partner between sponsors and investigators.</h2>
+          <p class="lead">Sponsors bring trials. Investigators lead them. We manage the operations in between.</p>
+        </div>
+        <ol class="tiers reveal" aria-label="Partnership structure">
           <li class="card tier">
             <h3>Sponsors and CROs</h3>
-            <p>Source of clinical trial opportunities.</p>
+            <p>Bring the trials.</p>
           </li>
           <li class="card tier tier--hub">
             <h3>360 Research Partners</h3>
-            <p>Primary operational management partner for the research activities in each agreement.</p>
+            <p>Runs the operations.</p>
           </li>
           <li class="card tier">
-            <h3>Affiliated Principal Investigator</h3>
-            <p>Scientific leadership, medical oversight and patient care.</p>
+            <h3>Affiliated PI</h3>
+            <p>Leads medically.</p>
           </li>
         </ol>
 
-        <div class="card phases-card">
+        <div class="card phases-card reveal">
           <table class="phases">
             <caption>
-              <h3>Who does what, phase by phase</h3>
-              <p>Medical oversight stays with the Principal Investigator at every step.</p>
+              <h3>Who does what</h3>
+              <p>Medical oversight stays with the investigator at every step.</p>
             </caption>
             <thead>
               <tr>
@@ -148,16 +155,18 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
     <!-- Services -->
     <section id="services" class="section" aria-labelledby="services-title">
       <div class="container">
-        <span class="eyebrow">Services</span>
-        <h2 id="services-title">Five areas of operational management.</h2>
-        <p class="lead">
-          From finding the right study to the final invoice, the operational work of a clinical trial
-          is handled centrally, so the site can focus on participants and data.
-        </p>
+        <div class="reveal">
+          <span class="eyebrow">Services</span>
+          <h2 id="services-title">Five areas, one team.</h2>
+          <p class="lead">From finding the study to the final invoice.</p>
+        </div>
         <ul class="services">
           {services.map((s) => (
-            <li class="card service">
-              <span class="chip" aria-hidden="true">{s.key}</span>
+            <li class="card service reveal">
+              <div class="service-head">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[s.icon]} />
+                <span class="chip" aria-hidden="true">{s.key}</span>
+              </div>
               <h3>{s.title}</h3>
               <ul class="ticks">
                 {s.items.map((item) => <li>{item}</li>)}
@@ -168,89 +177,76 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
       </div>
     </section>
 
-    <!-- For investigators -->
-    <section id="investigators" class="section section--ground" aria-labelledby="pi-title">
+    <!-- Values -->
+    <section id="values" class="section section--deep on-dark values-section" aria-labelledby="values-title">
       <div class="container">
-        <span class="eyebrow">For Principal Investigators</span>
-        <h2 id="pi-title">Clinical research without building the infrastructure alone.</h2>
-        <p class="lead">
-          As an affiliated investigator, you focus on scientific leadership, medical oversight and
-          patient care. We provide the operational platform, management resources and business
-          development support.
-        </p>
-        <ul class="pi-value">
-          {piValue.map((v) => (
-            <li class="card">
-              <h3>{v.title}</h3>
-              <p>{v.body}</p>
-            </li>
-          ))}
-        </ul>
-
-        <h3 class="onboarding-title">How an affiliation starts</h3>
-        <ol class="onboarding">
-          {onboarding.map((o) => (
-            <li>
-              <span class="chip chip--warm">{o.when}</span>
-              <strong>{o.step}</strong>
-              <span>{o.body}</span>
-            </li>
-          ))}
-        </ol>
-        <p class="fineprint">
-          Timelines are an initial planning estimate and depend on the investigator’s readiness, site
-          infrastructure, sponsor requirements and applicable approvals.
-        </p>
-        <a class="btn btn--primary" href={mail('Investigator affiliation inquiry')}>Talk to us about affiliation</a>
+        <div class="values-head">
+          <span class="eyebrow">Our values</span>
+          <h2 id="values-title">Six values, one full circle.</h2>
+          <p class="lead">{site.vision}</p>
+        </div>
+        <ValuesRing />
       </div>
     </section>
 
-    <!-- Values -->
-    <section id="values" class="section section--deep on-dark" aria-labelledby="values-title">
+    <!-- For investigators -->
+    <section id="investigators" class="section section--ground" aria-labelledby="pi-title">
       <div class="container">
-        <span class="eyebrow">Our values</span>
-        <h2 id="values-title">What every partnership is built on.</h2>
-        <blockquote class="vision">
-          <p>“{site.vision}”</p>
-          <footer>Our vision</footer>
-        </blockquote>
-        <ul class="values">
-          {values.map((v) => (
-            <li>
+        <div class="reveal">
+          <span class="eyebrow">For Principal Investigators</span>
+          <h2 id="pi-title">Run trials without building the infrastructure alone.</h2>
+        </div>
+        <ul class="pi-value">
+          {piValue.map((v) => (
+            <li class="card reveal">
               <h3>{v.title}</h3>
               <p>{v.body}</p>
             </li>
           ))}
         </ul>
+
+        <div class="onboarding-wrap reveal">
+          <h3>Affiliation in about four weeks</h3>
+          <ol class="onboarding">
+            {onboarding.map((o) => (
+              <li>
+                <span class="onboarding-dot" aria-hidden="true"></span>
+                <strong>{o.step}</strong>
+                <span>{o.when}</span>
+              </li>
+            ))}
+          </ol>
+          <p class="fineprint">An estimate. Timing depends on readiness, sponsors and approvals.</p>
+          <a class="btn btn--primary" href={mail('Investigator affiliation inquiry')}>Talk to us about affiliation</a>
+        </div>
       </div>
     </section>
 
     <!-- Study areas -->
     <section id="studies" class="section" aria-labelledby="studies-title">
       <div class="container">
-        <span class="eyebrow">Current study areas</span>
-        <h2 id="studies-title">Focused on dermatology.</h2>
-        <p class="lead">
-          We currently support research in the conditions below. Enrollment, eligibility and study
-          locations change often, so please contact us for current information.
-        </p>
+        <div class="reveal">
+          <span class="eyebrow">Current study areas</span>
+          <h2 id="studies-title">Focused on dermatology.</h2>
+          <p class="lead">Enrollment changes often. Contact us for what’s open now.</p>
+        </div>
         <ul class="areas">
           {studyAreas.map((s) => (
-            <li class="card area" data-area={s.name.toLowerCase()}>
+            <li class="card area reveal" data-area={s.name.toLowerCase()}>
               <h3>{s.name}</h3>
               <p>{s.body}</p>
             </li>
           ))}
         </ul>
 
-        <aside class="notice" aria-labelledby="participants-title">
-          <h3 id="participants-title">Thinking about joining a study?</h3>
-          <p>
-            Taking part in clinical research is always voluntary. Before any study activity, the study
-            team will explain the purpose, procedures, possible risks and benefits, and you will have
-            time to ask questions and decide. You can leave a study at any time without affecting
-            your regular care.
-          </p>
+        <aside class="notice reveal" aria-labelledby="participants-title">
+          <div>
+            <h3 id="participants-title">Thinking about joining a study?</h3>
+            <p>
+              Taking part is always voluntary. The study team explains purpose, risks and benefits
+              before anything starts, and you can leave at any time.
+            </p>
+          </div>
           <a class="btn btn--ghost" href={mail('Interested in a study')}>Ask about a study</a>
         </aside>
       </div>
@@ -258,22 +254,15 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
 
     <!-- Compliance -->
     <section id="compliance" class="section section--sage" aria-labelledby="compliance-title">
-      <div class="container compliance-grid">
+      <div class="container compliance-grid reveal">
         <div>
           <span class="eyebrow">Governance and compliance</span>
-          <h2 id="compliance-title">Clearly documented responsibilities.</h2>
-          <p class="lead">
-            The investigator retains independent medical judgment and investigator responsibilities.
-            360 Research Partners provides operational management within the scope of its
-            contractual authority.
-          </p>
+          <h2 id="compliance-title">Responsibilities, clearly documented.</h2>
+          <p class="lead">The investigator keeps independent medical judgment. We manage operations within our contract.</p>
         </div>
-        <div class="card">
-          <h3>Requirements covered</h3>
-          <ul class="ticks">
-            {compliance.map((c) => <li>{c}</li>)}
-          </ul>
-        </div>
+        <ul class="chips chips--lg" aria-label="Requirements covered">
+          {compliance.map((c) => <li class="chip">{c}</li>)}
+        </ul>
       </div>
     </section>
 
@@ -283,10 +272,7 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
         <div>
           <span class="eyebrow">Contact</span>
           <h2 id="contact-title">Let’s talk about your next study.</h2>
-          <p class="lead">
-            Whether you are an investigator exploring affiliation, a sponsor or CRO planning a
-            protocol, or a patient curious about research, we will point you to the right person.
-          </p>
+          <p class="lead">Tell us who you are and we’ll route you to the right person.</p>
           <div class="contact-actions">
             <a class="btn btn--primary" href={mail('Investigator inquiry')}>I’m an investigator</a>
             <a class="btn btn--ghost" href={mail('Sponsor or CRO inquiry')}>I’m a sponsor or CRO</a>
@@ -315,8 +301,7 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
             </div>
           </dl>
           <p class="contact-note">
-            Please do not send personal health information by email. If you have a medical
-            emergency, call 911 or your local emergency number.
+            Please don’t email personal health information. In a medical emergency, call 911.
           </p>
         </div>
       </div>
@@ -423,6 +408,8 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
   .hero-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: var(--space-8); }
   .ring { margin: 0; }
   .ring svg { width: 100%; max-width: 400px; display: block; margin-inline: auto; }
+  .ring-spin { transform-origin: 200px 200px; animation: ring-in 2.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  @keyframes ring-in { from { transform: rotate(-120deg); opacity: 0; } to { transform: none; opacity: 1; } }
   .ring-hub { font-family: var(--font-display); font-weight: 500; font-size: 36px; fill: var(--surface-100); }
   .ring figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.2rem; margin-top: 1rem; font-size: 0.925rem; color: var(--ink-muted); }
   .legend { display: inline-flex; align-items: center; gap: 0.45rem; }
@@ -449,13 +436,7 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
   @media (max-width: 520px) { .lifecycle { grid-template-columns: repeat(2, 1fr); } }
 
   .objectives { margin-top: var(--space-16); }
-  .objectives ol {
-    columns: 2; column-gap: var(--space-8);
-    padding-left: 1.4rem; margin: var(--space-4) 0 0;
-  }
-  .objectives li { break-inside: avoid; margin-bottom: 0.6rem; padding-left: 0.25rem; }
-  .objectives li::marker { color: var(--brand); font-weight: 600; }
-  @media (max-width: 700px) { .objectives ol { columns: 1; } }
+  .objectives h3 { margin-bottom: var(--space-4); }
 
   /* Model */
   .tiers {
@@ -499,7 +480,10 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
   }
   .service { grid-column: span 2; }
   .service:nth-child(4) { grid-column: 2 / span 2; }
-  .service .chip { margin-bottom: var(--space-4); }
+  .service-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--space-4); }
+  .icon { width: 52px; height: 52px; fill: none; stroke: var(--brand); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .service { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+  .service:hover { transform: translateY(-4px); box-shadow: 0 18px 50px rgba(24, 61, 59, 0.14); }
   @media (max-width: 1024px) {
     .services { grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
     .service, .service:nth-child(4) { grid-column: auto; }
@@ -508,45 +492,57 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
 
   /* For investigators */
   .pi-value {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8);
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4);
     list-style: none; padding: 0; margin: var(--space-8) 0 0;
   }
   .pi-value h3 { font-size: 1.2rem; }
   .pi-value p { margin: 0; color: var(--ink-muted); }
-  @media (max-width: 960px) { .pi-value { grid-template-columns: repeat(2, 1fr); gap: var(--space-4); } }
+  @media (max-width: 960px) { .pi-value { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 640px) { .pi-value { grid-template-columns: 1fr; } }
 
-  .onboarding-title { margin-top: var(--space-16); }
+  .onboarding-wrap { margin-top: var(--space-16); }
   .onboarding {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-8);
-    list-style: none; padding: 0; margin: var(--space-4) 0 0;
+    position: relative;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-4);
+    list-style: none; padding: 0; margin: var(--space-8) 0 0;
   }
-  .onboarding li { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
-  .onboarding strong { font-size: 1.05rem; }
-  .onboarding span:last-child { color: var(--ink-muted); }
-  @media (max-width: 860px) { .onboarding { grid-template-columns: repeat(2, 1fr); gap: var(--space-4); } }
-  @media (max-width: 520px) { .onboarding { grid-template-columns: 1fr; } }
-  .fineprint { margin: var(--space-8) 0; font-size: 0.95rem; color: var(--ink-muted); max-width: 75ch; }
+  .onboarding::before {
+    content: ''; position: absolute; left: 13px; right: 0; top: 13px; height: 2px;
+    background: linear-gradient(90deg, var(--brand) 0%, var(--brand-light) 100%);
+  }
+  .onboarding li { position: relative; display: flex; flex-direction: column; gap: 0.25rem; }
+  .onboarding-dot {
+    width: 28px; height: 28px; border-radius: 50%; margin-bottom: 0.75rem;
+    background: var(--surface-50); border: 2px solid var(--brand);
+    box-shadow: inset 0 0 0 5px var(--surface-50), inset 0 0 0 14px var(--brand);
+  }
+  .onboarding strong { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; }
+  .onboarding span:last-child { color: var(--ink-muted); font-size: 0.95rem; }
+  @media (max-width: 700px) {
+    .onboarding { grid-template-columns: 1fr; gap: var(--space-4); }
+    .onboarding::before { left: 13px; right: auto; top: 14px; bottom: 14px; width: 2px; height: auto; background: var(--brand-light); }
+    .onboarding li { padding-left: 44px; }
+    .onboarding-dot { position: absolute; left: 0; top: 0; margin: 0; }
+  }
+  .fineprint { margin: var(--space-8) 0; font-size: 0.95rem; color: var(--ink-muted); }
 
   /* Values */
-  .vision { margin: var(--space-8) 0 var(--space-16); max-width: 34ch; }
-  .vision p { font-family: var(--font-display); font-size: clamp(1.5rem, 2.8vw, 2.1rem); line-height: 1.3; color: var(--surface-100); margin: 0; }
-  .vision footer { margin-top: var(--space-4); color: var(--brand-soft); font-size: 0.95rem; }
-  .values {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-8);
-    list-style: none; padding: 0; margin: 0;
+  .values-section { position: relative; overflow: hidden; }
+  .values-section::before {
+    content: ''; position: absolute; inset: -20% -10% auto auto; width: 60vw; aspect-ratio: 1;
+    background: radial-gradient(circle, rgba(90, 148, 139, 0.22), transparent 60%);
+    pointer-events: none;
   }
-  .values li { border-top: 1px solid rgba(205, 226, 220, 0.4); padding-top: var(--space-4); }
-  .values p { margin: 0; color: var(--brand-soft); }
-  @media (max-width: 960px) { .values { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 560px) { .values { grid-template-columns: 1fr; } }
+  .values-head { position: relative; margin-bottom: var(--space-16); }
+  .values-head .lead { max-width: 46ch; }
 
   /* Study areas */
   .areas {
     display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-4);
     list-style: none; padding: 0; margin: var(--space-8) 0 0;
   }
-  .area { padding: 1.5rem; }
+  .area { padding: 1.5rem; transition: transform 0.3s ease; }
+  .area:hover { transform: translateY(-4px); }
   .area h3::before {
     content: ''; display: block; width: 40px; height: 40px; margin-bottom: 1rem;
     border-radius: 50%; border: 2px solid var(--brand);
@@ -558,11 +554,12 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
   .notice {
     margin-top: var(--space-8); padding: var(--space-8);
     background: var(--surface-200); border-radius: var(--radius-lg);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-8);
   }
-  .notice p { max-width: 75ch; }
+  .notice p { max-width: 60ch; margin: 0; }
 
   /* Compliance */
-  .compliance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); align-items: start; }
+  .compliance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); align-items: center; }
   @media (max-width: 860px) { .compliance-grid { grid-template-columns: 1fr; gap: var(--space-8); } }
 
   /* Contact */
