@@ -164,8 +164,26 @@ a:hover { color: var(--brand-deep); }
 
 h1, h2, h3 { text-wrap: balance; }
 
-/* Scroll reveal: only when JS is on and motion is allowed. */
+/* Scroll reveal: only when JS is on and motion is allowed.
+   Items that enter the viewport together get a short stagger (--reveal-delay, set in Base.astro). */
+:root { --ease-out: cubic-bezier(0.22, 1, 0.36, 1); }
 @media (prefers-reduced-motion: no-preference) {
-  .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .js .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
   .js .reveal.is-in { opacity: 1; transform: none; }
+
+  /* Hero load-in: eyebrow, headline, lead, buttons, then the ring. */
+  .js .hero-grid > div > *,
+  .js .hero-grid > .ring { animation: hero-in 0.9s var(--ease-out) both; }
+  .js .hero-grid > div > :nth-child(2) { animation-delay: 0.08s; }
+  .js .hero-grid > div > :nth-child(3) { animation-delay: 0.18s; }
+  .js .hero-grid > div > :nth-child(4) { animation-delay: 0.28s; }
+  .js .hero-grid > .ring { animation-name: hero-ring-in; animation-duration: 1.2s; animation-delay: 0.2s; }
 }
+@keyframes hero-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes hero-ring-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+
