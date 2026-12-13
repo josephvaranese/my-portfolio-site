@@ -85,9 +85,9 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
           <h2 id="about-title">Built around the full study lifecycle.</h2>
           <p class="lead">{site.description}</p>
         </div>
-        <ol class="lifecycle reveal">
+        <ol class="lifecycle">
           {lifecycle.map((step, i) => (
-            <li>
+            <li class="reveal">
               <span class="lifecycle-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <span>{step}</span>
             </li>
@@ -110,16 +110,16 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
           <h2 id="model-title">One partner between sponsors and investigators.</h2>
           <p class="lead">Sponsors bring trials. Investigators lead them. We manage the operations in between.</p>
         </div>
-        <ol class="tiers reveal" aria-label="Partnership structure">
-          <li class="card tier">
+        <ol class="tiers" aria-label="Partnership structure">
+          <li class="card tier reveal">
             <h3>Sponsors and CROs</h3>
             <p>Bring the trials.</p>
           </li>
-          <li class="card tier tier--hub">
+          <li class="card tier tier--hub reveal">
             <h3>360 Research Partners</h3>
             <p>Runs the operations.</p>
           </li>
-          <li class="card tier">
+          <li class="card tier reveal">
             <h3>Affiliated PI</h3>
             <p>Leads medically.</p>
           </li>
@@ -209,7 +209,7 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
           <h3>Affiliation in about four weeks</h3>
           <ol class="onboarding">
             {onboarding.map((o) => (
-              <li>
+              <li class="reveal">
                 <span class="onboarding-dot" aria-hidden="true"></span>
                 <strong>{o.step}</strong>
                 <span>{o.when}</span>
