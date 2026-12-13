@@ -1,27 +1,24 @@
 ---
 import Base from '../layouts/Base.astro';
-import { site, nav, audiences, values, process, studyAreas } from '../data/site';
+import {
+  site, nav, lifecycle, objectives, services, phases, piValue, values, compliance, onboarding, studyAreas,
+} from '../data/site';
 
 const year = new Date().getFullYear();
 const mail = (subject: string) =>
   `mailto:${site.contact.email}?subject=${encodeURIComponent(subject)}`;
 
-// Points for the 360 lifecycle ring in the hero (5 steps around a circle).
-const ring = process.map((p, i) => {
-  const angle = (i / process.length) * 2 * Math.PI - Math.PI / 2;
-  return { ...p, x: 160 + 118 * Math.cos(angle), y: 160 + 118 * Math.sin(angle) };
+// The "360" ring: a hub with eight nodes on a circle (the brand's signature network diagram).
+const cx = 200, cy = 200, r = 130;
+const nodes = Array.from({ length: 8 }, (_, i) => {
+  const a = (i / 8) * 2 * Math.PI - Math.PI / 2;
+  return { x: +(cx + r * Math.cos(a)).toFixed(1), y: +(cy + r * Math.sin(a)).toFixed(1), accent: i === 1 };
 });
 ---
 <Base>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label={`${site.name}, back to top`}>
-        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-          <path d="M32 12a20 20 0 1 1-18.8 13.2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
-          <circle cx="32" cy="32" r="5" fill="currentColor" />
-        </svg>
-        <span class="brand-name"><strong>360</strong> Research Partners</span>
-      </a>
+      <a class="wordmark" href="#top">360 Research Partners</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
         <span class="menu-toggle-bar" aria-hidden="true"></span>
         <span class="visually-hidden">Menu</span>
@@ -30,105 +27,193 @@ const ring = process.map((p, i) => {
         <ul>
           {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         </ul>
-        <a class="btn btn--primary nav-cta" href="#contact">Partner with us</a>
       </nav>
     </div>
   </header>
 
   <main id="main">
     <!-- Hero -->
-    <section id="top" class="hero on-dark" aria-labelledby="hero-title">
+    <section id="top" class="hero section--ground" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div>
-          <span class="eyebrow">Clinical research site management</span>
-          <h1 id="hero-title">The full circle of clinical research.</h1>
-          <p class="hero-lead">
-            We connect principal investigators and pharmaceutical sponsors, and manage every step
-            between them, so dermatology studies start faster, run cleaner and keep participants at
-            the center.
+          <span class="eyebrow">Site Management Organization</span>
+          <h1 id="hero-title">Strong clinical leadership, professional research operations.</h1>
+          <p class="lead">
+            We bridge the gap between clinical expertise and operational execution, giving Principal
+            Investigators and research sites the infrastructure to run clinical trials, and giving
+            sponsors and CROs a reliable partner to run them with.
           </p>
           <div class="hero-actions">
-            <a class="btn btn--primary" href="#contact">Partner with us</a>
-            <a class="btn btn--ghost" href="#studies">See current study areas</a>
+            <a class="btn btn--primary" href="#investigators">Become an affiliated investigator</a>
+            <a class="btn btn--ghost" href="#contact">Partner as a sponsor or CRO</a>
           </div>
         </div>
-        <figure class="ring" aria-labelledby="ring-caption">
-          <svg viewBox="0 0 320 320" role="img" aria-labelledby="ring-title">
-            <title id="ring-title">Study lifecycle: {process.map((p) => p.step).join(', ')}</title>
-            <circle cx="160" cy="160" r="118" fill="none" stroke="rgba(127,209,199,.35)" stroke-width="2" />
-            <circle cx="160" cy="160" r="118" fill="none" stroke="#7fd1c7" stroke-width="4" stroke-dasharray="620 742" stroke-linecap="round" transform="rotate(-90 160 160)" />
-            <text x="160" y="158" text-anchor="middle" class="ring-num">360</text>
-            <text x="160" y="184" text-anchor="middle" class="ring-sub">study lifecycle</text>
-            {ring.map((p) => (
-              <g>
-                <circle cx={p.x} cy={p.y} r="7" fill="#0b2239" stroke="#7fd1c7" stroke-width="3" />
-              </g>
+        <figure class="ring">
+          <svg viewBox="0 0 400 400" role="img" aria-labelledby="ring-title ring-desc">
+            <title id="ring-title">The 360 network</title>
+            <desc id="ring-desc">360 Research Partners sits at the hub, connected to affiliated investigators and clinical research sites around it.</desc>
+            <circle cx={cx} cy={cy} r={r} fill="none" stroke="var(--brand-light)" stroke-width="2" />
+            {nodes.map((n) => <line x1={cx} y1={cy} x2={n.x} y2={n.y} stroke="var(--brand-light)" stroke-width="2" />)}
+            {nodes.map((n) => (
+              <circle cx={n.x} cy={n.y} r={n.accent ? 18 : 13} fill={n.accent ? 'var(--accent)' : 'var(--brand-mid)'} />
             ))}
+            <circle cx={cx} cy={cy} r="58" fill="var(--brand-deep)" />
+            <text x={cx} y={cy + 12} text-anchor="middle" class="ring-hub">360</text>
           </svg>
-          <figcaption id="ring-caption">
-            <ol class="ring-steps">
-              {process.map((p) => <li>{p.step}</li>)}
-            </ol>
+          <figcaption>
+            <span class="legend"><span class="dot dot--hub" aria-hidden="true"></span>360 Research Partners</span>
+            <span class="legend"><span class="dot" aria-hidden="true"></span>Investigators and sites</span>
+            <span class="legend"><span class="dot dot--accent" aria-hidden="true"></span>Affiliated PI</span>
           </figcaption>
         </figure>
       </div>
     </section>
 
-    <!-- Trust strip -->
-    <section class="trust" aria-label="How we work">
-      <ul class="container trust-list">
-        <li><strong>ICH-GCP</strong> aligned operations</li>
-        <li><strong>IRB-reviewed</strong> studies only</li>
-        <li><strong>Dermatology</strong> focus</li>
-        <li><strong>One team</strong> from feasibility to close-out</li>
-      </ul>
+    <!-- About -->
+    <section id="about" class="section" aria-labelledby="about-title">
+      <div class="container">
+        <span class="eyebrow">About us</span>
+        <h2 id="about-title">A Site Management Organization built around the full study lifecycle.</h2>
+        <p class="lead">{site.description}</p>
+        <ol class="lifecycle">
+          {lifecycle.map((step, i) => (
+            <li>
+              <span class="lifecycle-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span>{step}</span>
+            </li>
+          ))}
+        </ol>
+
+        <div class="objectives">
+          <h3>Our core objectives</h3>
+          <ol>
+            {objectives.map((o) => <li>{o}</li>)}
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model -->
+    <section id="model" class="section section--sage" aria-labelledby="model-title">
+      <div class="container">
+        <span class="eyebrow">The model</span>
+        <h2 id="model-title">One operational partner between sponsors and investigators.</h2>
+        <p class="lead">
+          Sponsors and CROs bring the trials. Affiliated Principal Investigators lead them medically.
+          360 Research Partners manages the operations in between, with every responsibility
+          documented in the affiliation and management agreements.
+        </p>
+        <ol class="tiers" aria-label="Partnership structure">
+          <li class="card tier">
+            <h3>Sponsors and CROs</h3>
+            <p>Source of clinical trial opportunities.</p>
+          </li>
+          <li class="card tier tier--hub">
+            <h3>360 Research Partners</h3>
+            <p>Primary operational management partner for the research activities in each agreement.</p>
+          </li>
+          <li class="card tier">
+            <h3>Affiliated Principal Investigator</h3>
+            <p>Scientific leadership, medical oversight and patient care.</p>
+          </li>
+        </ol>
+
+        <div class="card phases-card">
+          <table class="phases">
+            <caption>
+              <h3>Who does what, phase by phase</h3>
+              <p>Medical oversight stays with the Principal Investigator at every step.</p>
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Phase</th>
+                <th scope="col">360 Research Partners</th>
+                <th scope="col">Principal Investigator</th>
+              </tr>
+            </thead>
+            <tbody>
+              {phases.map((p) => (
+                <tr>
+                  <th scope="row">{p.phase}</th>
+                  <td data-label="360 Research Partners">{p.us}</td>
+                  <td data-label="Principal Investigator">{p.pi}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
     </section>
 
     <!-- Services -->
     <section id="services" class="section" aria-labelledby="services-title">
       <div class="container">
-        <span class="eyebrow">What we do</span>
-        <h2 id="services-title">One partner between the science and the site.</h2>
+        <span class="eyebrow">Services</span>
+        <h2 id="services-title">Five areas of operational management.</h2>
         <p class="lead">
-          As a site management organization, we handle the operational work of clinical trials so
-          investigators can focus on care and sponsors can count on quality, on time.
+          From finding the right study to the final invoice, the operational work of a clinical trial
+          is handled centrally, so the site can focus on participants and data.
         </p>
-        <div class="cards cards--3">
-          {audiences.map((a) => (
-            <article class="card" aria-labelledby={`aud-${a.id}`}>
-              <h3 id={`aud-${a.id}`}>{a.title}</h3>
-              <p>{a.intro}</p>
-              <ul class="checks">
-                {a.items.map((item) => <li>{item}</li>)}
+        <ul class="services">
+          {services.map((s) => (
+            <li class="card service">
+              <span class="chip" aria-hidden="true">{s.key}</span>
+              <h3>{s.title}</h3>
+              <ul class="ticks">
+                {s.items.map((item) => <li>{item}</li>)}
               </ul>
-            </article>
+            </li>
           ))}
-        </div>
+        </ul>
+      </div>
+    </section>
 
-        <h3 class="process-title">How a study runs with us</h3>
-        <ol class="process">
-          {process.map((p, i) => (
+    <!-- For investigators -->
+    <section id="investigators" class="section section--ground" aria-labelledby="pi-title">
+      <div class="container">
+        <span class="eyebrow">For Principal Investigators</span>
+        <h2 id="pi-title">Clinical research without building the infrastructure alone.</h2>
+        <p class="lead">
+          As an affiliated investigator, you focus on scientific leadership, medical oversight and
+          patient care. We provide the operational platform, management resources and business
+          development support.
+        </p>
+        <ul class="pi-value">
+          {piValue.map((v) => (
+            <li class="card">
+              <h3>{v.title}</h3>
+              <p>{v.body}</p>
+            </li>
+          ))}
+        </ul>
+
+        <h3 class="onboarding-title">How an affiliation starts</h3>
+        <ol class="onboarding">
+          {onboarding.map((o) => (
             <li>
-              <span class="process-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <strong>{p.step}</strong>
-              <span>{p.body}</span>
+              <span class="chip chip--warm">{o.when}</span>
+              <strong>{o.step}</strong>
+              <span>{o.body}</span>
             </li>
           ))}
         </ol>
+        <p class="fineprint">
+          Timelines are an initial planning estimate and depend on the investigator’s readiness, site
+          infrastructure, sponsor requirements and applicable approvals.
+        </p>
+        <a class="btn btn--primary" href={mail('Investigator affiliation inquiry')}>Talk to us about affiliation</a>
       </div>
     </section>
 
     <!-- Values -->
-    <section id="values" class="section section--alt" aria-labelledby="values-title">
-      <div class="container values-grid">
-        <div>
-          <span class="eyebrow">Our values</span>
-          <h2 id="values-title">Trust is earned one study at a time.</h2>
-          <p class="lead">
-            These principles guide how we choose studies, support investigators and treat every
-            person who volunteers for research.
-          </p>
-        </div>
+    <section id="values" class="section section--deep on-dark" aria-labelledby="values-title">
+      <div class="container">
+        <span class="eyebrow">Our values</span>
+        <h2 id="values-title">What every partnership is built on.</h2>
+        <blockquote class="vision">
+          <p>“{site.vision}”</p>
+          <footer>Our vision</footer>
+        </blockquote>
         <ul class="values">
           {values.map((v) => (
             <li>
@@ -147,9 +232,9 @@ const ring = process.map((p, i) => {
         <h2 id="studies-title">Focused on dermatology.</h2>
         <p class="lead">
           We currently support research in the conditions below. Enrollment, eligibility and study
-          locations change often, so please contact us for up-to-date information.
+          locations change often, so please contact us for current information.
         </p>
-        <ul class="cards cards--5 areas">
+        <ul class="areas">
           {studyAreas.map((s) => (
             <li class="card area" data-area={s.name.toLowerCase()}>
               <h3>{s.name}</h3>
@@ -171,43 +256,64 @@ const ring = process.map((p, i) => {
       </div>
     </section>
 
+    <!-- Compliance -->
+    <section id="compliance" class="section section--sage" aria-labelledby="compliance-title">
+      <div class="container compliance-grid">
+        <div>
+          <span class="eyebrow">Governance and compliance</span>
+          <h2 id="compliance-title">Clearly documented responsibilities.</h2>
+          <p class="lead">
+            The investigator retains independent medical judgment and investigator responsibilities.
+            360 Research Partners provides operational management within the scope of its
+            contractual authority.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Requirements covered</h3>
+          <ul class="ticks">
+            {compliance.map((c) => <li>{c}</li>)}
+          </ul>
+        </div>
+      </div>
+    </section>
+
     <!-- Contact -->
-    <section id="contact" class="section contact on-dark" aria-labelledby="contact-title">
+    <section id="contact" class="section section--deep on-dark" aria-labelledby="contact-title">
       <div class="container contact-grid">
         <div>
           <span class="eyebrow">Contact</span>
-          <h2 id="contact-title">Let's talk about your next study.</h2>
-          <p class="contact-lead">
-            Whether you are a sponsor planning a protocol, an investigator looking for support, or a
-            patient curious about research, we will point you to the right person.
+          <h2 id="contact-title">Let’s talk about your next study.</h2>
+          <p class="lead">
+            Whether you are an investigator exploring affiliation, a sponsor or CRO planning a
+            protocol, or a patient curious about research, we will point you to the right person.
           </p>
           <div class="contact-actions">
-            <a class="btn btn--primary" href={mail('Sponsor inquiry')}>I'm a sponsor or CRO</a>
-            <a class="btn btn--ghost" href={mail('Investigator inquiry')}>I'm an investigator</a>
-            <a class="btn btn--ghost" href={mail('Participant inquiry')}>I'm interested in a study</a>
+            <a class="btn btn--primary" href={mail('Investigator inquiry')}>I’m an investigator</a>
+            <a class="btn btn--ghost" href={mail('Sponsor or CRO inquiry')}>I’m a sponsor or CRO</a>
+            <a class="btn btn--ghost" href={mail('Participant inquiry')}>I’m interested in a study</a>
           </div>
         </div>
         <div class="contact-details">
-        <dl>
-          <div>
-            <dt>Email</dt>
-            <dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd>
-          </div>
-          {site.contact.phone && (
+          <dl>
             <div>
-              <dt>Phone</dt>
-              <dd><a href={`tel:${site.contact.phone.replace(/[^+\d]/g, '')}`}>{site.contact.phone}</a></dd>
+              <dt>Email</dt>
+              <dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd>
             </div>
-          )}
-          <div>
-            <dt>Location</dt>
-            <dd>{site.contact.location}</dd>
-          </div>
-          <div>
-            <dt>Hours</dt>
-            <dd>{site.contact.hours}</dd>
-          </div>
-        </dl>
+            {site.contact.phone && (
+              <div>
+                <dt>Phone</dt>
+                <dd><a href={`tel:${site.contact.phone.replace(/[^+\d]/g, '')}`}>{site.contact.phone}</a></dd>
+              </div>
+            )}
+            <div>
+              <dt>Location</dt>
+              <dd>{site.contact.location}</dd>
+            </div>
+            <div>
+              <dt>Hours</dt>
+              <dd>{site.contact.hours}</dd>
+            </div>
+          </dl>
           <p class="contact-note">
             Please do not send personal health information by email. If you have a medical
             emergency, call 911 or your local emergency number.
@@ -220,13 +326,10 @@ const ring = process.map((p, i) => {
   <footer class="site-footer">
     <div class="container">
       <div class="footer-top">
-        <a class="brand" href="#top" aria-label={`${site.name}, back to top`}>
-          <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-            <path d="M32 12a20 20 0 1 1-18.8 13.2" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" />
-            <circle cx="32" cy="32" r="5" fill="currentColor" />
-          </svg>
-          <span class="brand-name"><strong>360</strong> Research Partners</span>
-        </a>
+        <div>
+          <a class="wordmark" href="#top">360 Research Partners</a>
+          <p class="footer-tag">{site.tagline}</p>
+        </div>
         <nav aria-label="Footer">
           <ul>
             {nav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
@@ -244,7 +347,7 @@ const ring = process.map((p, i) => {
           still being evaluated.
         </p>
         <p>
-          Participation in any clinical study is voluntary and depends on meeting the study's
+          Participation in any clinical study is voluntary and depends on meeting the study’s
           eligibility criteria, as determined by the study team. All studies are reviewed by an
           Institutional Review Board (IRB). Contacting us does not enroll you in a study or create a
           doctor and patient relationship.
@@ -278,162 +381,211 @@ const ring = process.map((p, i) => {
   /* Header */
   .site-header {
     position: sticky; top: 0; z-index: 50;
-    background: rgba(250, 247, 242, 0.95);
+    background: rgba(245, 243, 238, 0.95);
     backdrop-filter: blur(8px);
     border-bottom: 1px solid var(--line);
   }
   .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 1rem; }
-  .brand { display: inline-flex; align-items: center; gap: 0.6rem; color: var(--navy-700); text-decoration: none; }
-  .brand-mark { width: 34px; height: 34px; color: var(--teal-700); }
-  .brand-name { font-family: var(--font-serif); font-size: 1.2rem; color: var(--navy-900); }
-  .site-nav { display: flex; align-items: center; gap: 1.75rem; }
-  .site-nav ul { display: flex; gap: 1.5rem; list-style: none; margin: 0; padding: 0; }
-  .site-nav ul a { color: var(--navy-700); text-decoration: none; font-weight: 500; padding: 0.5rem 0; }
-  .site-nav ul a:hover { color: var(--teal-700); text-decoration: underline; }
+  .wordmark {
+    font-family: var(--font-display); font-weight: 500; font-size: 1.35rem;
+    color: var(--ink); text-decoration: none; white-space: nowrap;
+  }
+  .wordmark:hover { color: var(--brand); }
+  .site-nav ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; }
+  .site-nav a { color: var(--ink); text-decoration: none; font-weight: 500; padding: 0.5rem 0; }
+  .site-nav a:hover { color: var(--brand); text-decoration: underline; }
   .menu-toggle { display: none; }
 
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .menu-toggle {
-      display: grid; place-items: center;
-      width: 48px; height: 48px;
-      background: none; border: 1px solid var(--line); border-radius: 10px; cursor: pointer;
+      display: grid; place-items: center; width: 48px; height: 48px;
+      background: none; border: 1px solid var(--line); border-radius: var(--radius-md); cursor: pointer;
     }
     .menu-toggle-bar, .menu-toggle-bar::before, .menu-toggle-bar::after {
-      display: block; width: 22px; height: 2px; background: var(--navy-900); position: relative; content: '';
+      display: block; width: 22px; height: 2px; background: var(--ink); position: relative; content: '';
     }
     .menu-toggle-bar::before { position: absolute; top: -7px; }
     .menu-toggle-bar::after { position: absolute; top: 7px; }
     .site-nav {
-      display: none;
-      position: absolute; top: 72px; left: 0; right: 0;
-      flex-direction: column; align-items: stretch; gap: 1rem;
-      padding: 1rem 1.25rem 1.5rem;
-      background: var(--sand-50); border-bottom: 1px solid var(--line);
+      display: none; position: absolute; top: 72px; left: 0; right: 0;
+      padding: 0.5rem 1.25rem 1.25rem;
+      background: var(--surface-100); border-bottom: 1px solid var(--line);
     }
-    .site-nav.is-open { display: flex; }
+    .site-nav.is-open { display: block; }
     .site-nav ul { flex-direction: column; gap: 0; }
-    .site-nav ul a { display: block; padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
-    .nav-cta { justify-content: center; }
+    .site-nav a { display: block; padding: 0.85rem 0; border-bottom: 1px solid var(--line); }
   }
 
   /* Hero */
-  .hero {
-    background:
-      radial-gradient(circle at 85% 20%, rgba(127, 209, 199, 0.16), transparent 45%),
-      var(--navy-900);
-    color: #dbe6ef;
-    padding-block: clamp(4rem, 9vw, 7.5rem);
-  }
-  .hero h1 { color: var(--white); max-width: 14ch; }
-  .hero-lead { font-size: 1.25rem; max-width: 52ch; color: #dbe6ef; }
-  .hero-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 3rem; align-items: center; }
-  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: 2rem; }
+  .hero { padding-block: clamp(4rem, 9vw, 7rem); }
+  .hero-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 3rem; align-items: center; }
+  .hero h1 { max-width: 20ch; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 0.9rem; margin-top: var(--space-8); }
   .ring { margin: 0; }
-  .ring svg { width: 100%; max-width: 360px; display: block; margin-inline: auto; }
-  .ring-num { font-family: var(--font-serif); font-size: 64px; font-weight: 600; fill: #fff; }
-  .ring-sub { font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; fill: #7fd1c7; }
-  .ring-steps {
-    display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.1rem;
-    list-style: none; padding: 0; margin: 1.25rem 0 0; font-size: 0.95rem; color: #dbe6ef;
-    counter-reset: s;
-  }
-  .ring-steps li { counter-increment: s; }
-  .ring-steps li::before { content: counter(s) '. '; color: #7fd1c7; font-weight: 600; }
-  @media (max-width: 860px) {
+  .ring svg { width: 100%; max-width: 400px; display: block; margin-inline: auto; }
+  .ring-hub { font-family: var(--font-display); font-weight: 500; font-size: 36px; fill: var(--surface-100); }
+  .ring figcaption { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.4rem 1.2rem; margin-top: 1rem; font-size: 0.925rem; color: var(--ink-muted); }
+  .legend { display: inline-flex; align-items: center; gap: 0.45rem; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--brand-mid); }
+  .dot--hub { background: var(--brand-deep); }
+  .dot--accent { background: var(--accent); }
+  @media (max-width: 900px) {
     .hero-grid { grid-template-columns: 1fr; }
-    .ring svg { max-width: 260px; }
+    .ring svg { max-width: 280px; }
   }
 
-  /* Trust strip */
-  .trust { background: var(--white); border-bottom: 1px solid var(--line); }
-  .trust-list {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
-    list-style: none; margin-block: 0; padding-block: 1.5rem; font-size: 0.975rem; color: var(--ink-500);
+  /* About */
+  .lifecycle {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 1rem;
+    list-style: none; padding: 0; margin: var(--space-16) 0 0;
   }
-  .trust-list strong { display: block; color: var(--navy-900); font-family: var(--font-serif); font-size: 1.15rem; }
-  @media (max-width: 760px) { .trust-list { grid-template-columns: repeat(2, 1fr); } }
+  .lifecycle li {
+    display: flex; flex-direction: column; gap: 0.35rem;
+    padding-top: 1rem; border-top: 3px solid var(--brand);
+    font-weight: 600;
+  }
+  .lifecycle-num { font-family: var(--font-display); color: var(--brand); font-weight: 500; font-size: 1.1rem; }
+  @media (max-width: 960px) { .lifecycle { grid-template-columns: repeat(3, 1fr); row-gap: 1.75rem; } }
+  @media (max-width: 520px) { .lifecycle { grid-template-columns: repeat(2, 1fr); } }
 
-  /* Cards */
-  .cards { display: grid; gap: 1.25rem; margin-top: 2.5rem; padding: 0; list-style: none; }
-  .cards--3 { grid-template-columns: repeat(3, 1fr); }
-  .cards--5 { grid-template-columns: repeat(5, 1fr); }
-  @media (max-width: 1024px) { .cards--5 { grid-template-columns: repeat(3, 1fr); } }
-  @media (max-width: 860px) { .cards--3 { grid-template-columns: 1fr; } }
-  @media (max-width: 640px) { .cards--5 { grid-template-columns: 1fr; } }
-  .card {
-    background: var(--white);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 1.75rem;
+  .objectives { margin-top: var(--space-16); }
+  .objectives ol {
+    columns: 2; column-gap: var(--space-8);
+    padding-left: 1.4rem; margin: var(--space-4) 0 0;
   }
-  .checks { list-style: none; padding: 0; margin: 1rem 0 0; }
-  .checks li { position: relative; padding-left: 1.75rem; margin-bottom: 0.55rem; }
-  .checks li::before {
-    content: ''; position: absolute; left: 0; top: 0.45em;
-    width: 1rem; height: 1rem; border-radius: 50%;
-    background: var(--teal-700)
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.5 2.5L12 5.5' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/contain no-repeat;
+  .objectives li { break-inside: avoid; margin-bottom: 0.6rem; padding-left: 0.25rem; }
+  .objectives li::marker { color: var(--brand); font-weight: 600; }
+  @media (max-width: 700px) { .objectives ol { columns: 1; } }
+
+  /* Model */
+  .tiers {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8);
+    list-style: none; padding: 0; margin: var(--space-8) 0 0;
+  }
+  .tier { position: relative; }
+  .tier p { margin: 0; color: var(--ink-muted); }
+  .tier--hub { background: var(--brand-deep); border-color: var(--brand-deep); }
+  .tier--hub h3 { color: var(--surface-100); }
+  .tier--hub p { color: var(--brand-soft); }
+  .tier:not(:last-child)::after {
+    content: ''; position: absolute; top: 50%; right: calc(-1 * var(--space-8));
+    width: var(--space-8); height: 2px; background: var(--brand-light);
+  }
+  @media (max-width: 860px) {
+    .tiers { grid-template-columns: 1fr; gap: var(--space-4); }
+    .tier:not(:last-child)::after { display: none; }
   }
 
-  /* Process */
-  .process-title { margin-top: 4rem; }
-  .process {
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem;
-    list-style: none; padding: 0; margin: 1.5rem 0 0;
+  .phases-card { margin-top: var(--space-8); padding: var(--space-8) var(--space-8) var(--space-4); overflow-x: auto; }
+  .phases { width: 100%; border-collapse: collapse; text-align: left; }
+  .phases caption { text-align: left; }
+  .phases caption p { color: var(--ink-muted); }
+  .phases th, .phases td { padding: 0.85rem 1rem 0.85rem 0; border-top: 1px solid var(--line); vertical-align: top; }
+  .phases thead th { font-size: 0.8125rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-muted); border-top: 0; }
+  .phases tbody th { font-family: var(--font-display); font-weight: 500; font-size: 1.1rem; white-space: nowrap; }
+  @media (max-width: 700px) {
+    .phases-card { padding: var(--space-8) 1.25rem var(--space-4); }
+    .phases thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .phases tr, .phases th, .phases td { display: block; }
+    .phases tbody tr { border-top: 1px solid var(--line); padding: 0.85rem 0; }
+    .phases tbody th, .phases td { border: 0; padding: 0.15rem 0; }
+    .phases td::before { content: attr(data-label) ': '; font-weight: 600; color: var(--ink-muted); }
   }
-  .process li { display: flex; flex-direction: column; gap: 0.3rem; padding-top: 1rem; border-top: 3px solid var(--teal-700); }
-  .process strong { color: var(--navy-900); font-size: 1.05rem; }
-  .process span:last-child { color: var(--ink-500); font-size: 0.975rem; }
-  .process-num { font-family: var(--font-serif); color: var(--teal-700); font-weight: 600; }
-  @media (max-width: 960px) { .process { grid-template-columns: repeat(2, 1fr); gap: 1.5rem; } }
-  @media (max-width: 560px) { .process { grid-template-columns: 1fr; } }
+
+  /* Services */
+  .services {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-8);
+    list-style: none; padding: 0; margin: var(--space-8) 0 0;
+  }
+  .service { grid-column: span 2; }
+  .service:nth-child(4) { grid-column: 2 / span 2; }
+  .service .chip { margin-bottom: var(--space-4); }
+  @media (max-width: 1024px) {
+    .services { grid-template-columns: repeat(2, 1fr); gap: var(--space-4); }
+    .service, .service:nth-child(4) { grid-column: auto; }
+  }
+  @media (max-width: 640px) { .services { grid-template-columns: 1fr; } }
+
+  /* For investigators */
+  .pi-value {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8);
+    list-style: none; padding: 0; margin: var(--space-8) 0 0;
+  }
+  .pi-value h3 { font-size: 1.2rem; }
+  .pi-value p { margin: 0; color: var(--ink-muted); }
+  @media (max-width: 960px) { .pi-value { grid-template-columns: repeat(2, 1fr); gap: var(--space-4); } }
+  @media (max-width: 640px) { .pi-value { grid-template-columns: 1fr; } }
+
+  .onboarding-title { margin-top: var(--space-16); }
+  .onboarding {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-8);
+    list-style: none; padding: 0; margin: var(--space-4) 0 0;
+  }
+  .onboarding li { display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+  .onboarding strong { font-size: 1.05rem; }
+  .onboarding span:last-child { color: var(--ink-muted); }
+  @media (max-width: 860px) { .onboarding { grid-template-columns: repeat(2, 1fr); gap: var(--space-4); } }
+  @media (max-width: 520px) { .onboarding { grid-template-columns: 1fr; } }
+  .fineprint { margin: var(--space-8) 0; font-size: 0.95rem; color: var(--ink-muted); max-width: 75ch; }
 
   /* Values */
-  .values-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 3rem; align-items: start; }
-  .values { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; list-style: none; padding: 0; margin: 0; }
-  .values li { background: var(--white); border-radius: var(--radius); padding: 1.6rem; border-left: 4px solid var(--teal-700); }
-  .values p { margin: 0; }
-  @media (max-width: 960px) { .values-grid { grid-template-columns: 1fr; } }
+  .vision { margin: var(--space-8) 0 var(--space-16); max-width: 34ch; }
+  .vision p { font-family: var(--font-display); font-size: clamp(1.5rem, 2.8vw, 2.1rem); line-height: 1.3; color: var(--surface-100); margin: 0; }
+  .vision footer { margin-top: var(--space-4); color: var(--brand-soft); font-size: 0.95rem; }
+  .values {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-8);
+    list-style: none; padding: 0; margin: 0;
+  }
+  .values li { border-top: 1px solid rgba(205, 226, 220, 0.4); padding-top: var(--space-4); }
+  .values p { margin: 0; color: var(--brand-soft); }
+  @media (max-width: 960px) { .values { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 560px) { .values { grid-template-columns: 1fr; } }
 
   /* Study areas */
-  .area { padding: 1.5rem; }
-  .area h3 { color: var(--navy-900); }
-  .area h3::before {
-    content: ''; display: block; width: 36px; height: 36px; margin-bottom: 1rem;
-    border-radius: 50%; border: 3px solid var(--teal-700);
+  .areas {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-4);
+    list-style: none; padding: 0; margin: var(--space-8) 0 0;
   }
-  .area p { margin: 0; font-size: 0.975rem; color: var(--ink-500); }
+  .area { padding: 1.5rem; }
+  .area h3::before {
+    content: ''; display: block; width: 40px; height: 40px; margin-bottom: 1rem;
+    border-radius: 50%; border: 2px solid var(--brand);
+    background: radial-gradient(circle, var(--brand-mid) 0 5px, transparent 6px);
+  }
+  .area p { margin: 0; font-size: 0.975rem; color: var(--ink-muted); }
+  @media (max-width: 1024px) { .areas { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .areas { grid-template-columns: 1fr; } }
   .notice {
-    margin-top: 3rem; padding: 2rem;
-    background: var(--sand-100); border-radius: var(--radius);
-    border: 1px solid var(--line);
+    margin-top: var(--space-8); padding: var(--space-8);
+    background: var(--surface-200); border-radius: var(--radius-lg);
   }
   .notice p { max-width: 75ch; }
 
+  /* Compliance */
+  .compliance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); align-items: start; }
+  @media (max-width: 860px) { .compliance-grid { grid-template-columns: 1fr; gap: var(--space-8); } }
+
   /* Contact */
-  .contact { background: var(--navy-900); color: #dbe6ef; }
-  .contact h2 { color: var(--white); }
-  .contact-lead { font-size: 1.15rem; max-width: 52ch; }
-  .contact-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 3rem; align-items: start; }
-  .contact-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  .contact-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--space-16); align-items: start; }
+  .contact-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: var(--space-8); }
   .contact-details {
-    margin: 0; padding: 2rem; border-radius: var(--radius);
-    background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: var(--space-8); border-radius: var(--radius-lg);
+    background: rgba(245, 243, 238, 0.06); border: 1px solid rgba(205, 226, 220, 0.3);
   }
   .contact-details dl { margin: 0; display: grid; gap: 1.1rem; }
-  .contact-details dt { font-size: 0.8125rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal-300); font-weight: 600; }
-  .contact-details dd { margin: 0.2rem 0 0; color: var(--white); font-size: 1.1rem; overflow-wrap: anywhere; }
-  .contact-details a { color: var(--white); }
-  .contact-details a:hover { color: var(--teal-300); }
-  .contact-note { margin: 1.25rem 0 0; font-size: 0.925rem; color: #c3d1dd; }
-  @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; } }
+  .contact-details dt { font-size: 0.8125rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--brand-soft); font-weight: 600; }
+  .contact-details dd { margin: 0.2rem 0 0; color: var(--surface-100); font-size: 1.1rem; overflow-wrap: anywhere; }
+  .contact-details a { color: var(--surface-100); }
+  .contact-details a:hover { color: var(--brand-soft); }
+  .contact-note { margin: 1.25rem 0 0; font-size: 0.925rem; color: var(--brand-soft); }
+  @media (max-width: 860px) { .contact-grid { grid-template-columns: 1fr; gap: var(--space-8); } }
 
   /* Footer */
-  .site-footer { background: var(--sand-100); padding-block: 3rem 2rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
-  .footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem; }
+  .site-footer { background: var(--surface-100); padding-block: 3rem 2rem; border-top: 1px solid var(--line); font-size: 0.95rem; }
+  .footer-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1.5rem; }
+  .footer-tag { margin: 0.35rem 0 0; color: var(--ink-muted); }
   .site-footer nav ul { display: flex; flex-wrap: wrap; gap: 1.25rem; list-style: none; margin: 0; padding: 0; }
-  .site-footer nav a { color: var(--navy-700); }
-  .disclaimer { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--ink-500); max-width: 90ch; }
-  .copyright { margin: 1.5rem 0 0; color: var(--ink-500); }
+  .site-footer nav a { color: var(--brand-deep); }
+  .disclaimer { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--ink-muted); max-width: 90ch; }
+  .copyright { margin: 1.5rem 0 0; color: var(--ink-muted); }
 </style>

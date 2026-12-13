@@ -5,7 +5,7 @@ Website for 360 Research Partners, a clinical research site management organizat
 ## Stack
 
 - [Astro](https://astro.build) static site, no server needed
-- Self-hosted fonts (Inter, Source Serif 4) via Fontsource
+- Self-hosted fonts (Source Serif 4, DM Sans) per the 360 Research Partners design system via Fontsource
 
 ## Run locally
 
