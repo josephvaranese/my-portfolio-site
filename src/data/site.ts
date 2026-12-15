@@ -11,9 +11,9 @@ export const site = {
   vision:
     'Strong clinical leadership plus professional research operations: a partnership built to last and to scale.',
   contact: {
-    email: 'info@360researchpartners.com', // TODO: confirm address
-    phone: '', // TODO: add main phone, e.g. '+1 (555) 000-0000'
-    location: '[City, State]', // TODO: add city and state
+    email: 'contact@360researchpartners.com',
+    phone: '(305) 322-2647',
+    location: 'Miami, Florida',
     hours: 'Monday to Friday, 9 AM to 5 PM CT', // TODO: confirm hours
   },
   linkedin: '', // TODO: add LinkedIn URL if available

@@ -19,7 +19,7 @@ npm run preview  # serves the built site
 ## Edit content
 
 All copy, contact details, values and study areas live in `src/data/site.ts`.
-Items marked `TODO` are placeholders to confirm before launch (email, phone, location, hours, domain).
+Items marked `TODO` are placeholders to confirm before launch (hours, domain, LinkedIn).
 
 ## Deploy on Vercel
 
