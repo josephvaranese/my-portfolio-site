@@ -5,7 +5,7 @@
    ========================================================================== */
 import { useState, type CSSProperties } from 'react'
 import { services, cta, media } from '../../data/site'
-import { T, SANS, SERIF, EASE, at, baseCss, createReveal, useInView, useSectionWidth, ArrowButton, Eyebrow, Media } from './kit'
+import { T, SANS, SERIF, EASE, at, baseCss, BENTO_CSS, createReveal, useInView, useSectionWidth, ArrowButton, Eyebrow, Media, SectionHead } from './kit'
 
 /* ---------- content ---------- */
 const EYEBROW = { label: 'Services', index: '[ 03 ]' }
@@ -24,10 +24,6 @@ const PANELS: Panel[] = services.map((s, i) => ({ num: String(i + 1).padStart(2,
 
 /* ---------- section kit ---------- */
 const P = 'treat'
-const FRAME_W = 1440
-const FRAME_H = 1118
-const CLOSED_W = 168
-const OPEN_W = 1312 - (PANELS.length - 1) * (CLOSED_W + 16)
 const Reveal = createReveal(P)
 
 function Plus() {
@@ -47,7 +43,10 @@ function Check() {
 
 const CSS = `
 ${baseCss(P)}
-.${P}-panel{position:relative;flex:none;height:600px;border-radius:28px;overflow:hidden;cursor:pointer;transition:width .9s ${EASE},box-shadow .5s}
+${BENTO_CSS}
+.${P}-slot{flex:0 0 clamp(96px,11.5vw,168px);min-width:0;transition:flex .9s ${EASE}}
+.${P}-slot.is-open{flex:1 1 0}
+.${P}-panel{position:relative;width:100%;height:600px;border-radius:28px;overflow:hidden;cursor:pointer;transition:box-shadow .5s}
 .${P}-panel.is-open{cursor:default}
 .${P}-panel:not(.is-open):hover{box-shadow:0 24px 40px -30px rgba(24,61,59,.5)}
 .${P}-panel:not(.is-open):hover .${P}-circle{transform:rotate(90deg)}
@@ -60,18 +59,18 @@ ${baseCss(P)}
 .${P}-panel.is-open .${P}-closed{opacity:0;transition:opacity .2s;pointer-events:none}
 .${P}-circle{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid;box-sizing:border-box;transition:transform .5s ${EASE}}
 .${P}-num{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid;box-sizing:border-box;font:400 12px/140% ${SANS}}
-.${P}-vtitle{writing-mode:vertical-rl;transform:rotate(180deg);font:500 32px/118% ${SERIF};letter-spacing:-.01em;white-space:nowrap}
+.${P}-vtitle{writing-mode:vertical-rl;transform:rotate(180deg);font:500 clamp(26px,2.3vw,32px)/118% ${SERIF};letter-spacing:-.01em;white-space:nowrap}
 .${P}-acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s ${EASE}}
 .${P}-acc.is-open{grid-template-rows:1fr}
-@media (prefers-reduced-motion:reduce){.${P}-panel{transition:none}}
+@media (prefers-reduced-motion:reduce){.${P}-panel,.${P}-slot{transition:none}}
 `
 
 /* ---------- shared pieces ---------- */
-function PanelBackground({ p, open }: { p: Panel; open: boolean }) {
+function PanelBackground({ p, open, tag }: { p: Panel; open: boolean; tag?: CSSProperties }) {
   if (!p.image) return null
   return (
     <>
-      <Media className={`${P}-img`} src={media.services} label={`${p.title} image`} size="1060 × 1200" tone="dark" position="30% center" style={{ alignItems: 'flex-start', paddingTop: 96 }} />
+      <Media className={`${P}-img`} src={media.services} label={`${p.title} image`} size="1060 × 1200" tone="dark" position="30% center" tagStyle={tag ?? { top: 16, bottom: 'auto', left: 'auto', right: 16 }} />
       <div style={{ position: 'absolute', inset: 0, background: open ? 'linear-gradient(180deg, rgba(12,30,29,0.1) 0%, rgba(12,30,29,0.05) 35%, rgba(12,30,29,0.82) 100%)' : 'rgba(12,30,29,0.55)', transition: 'background .6s' }} />
     </>
   )
@@ -86,33 +85,25 @@ function Items({ items, style }: { items: string[]; style?: CSSProperties }) {
   )
 }
 
-/* ---------- desktop: 1440 × 1118 artboard ---------- */
-function TreatmentsDesktop({ width }: { width: number }) {
-  const s = width / FRAME_W
-  const [ref, active] = useInView<HTMLDivElement>(0.2)
+/* ---------- desktop: a row of panels; the open one takes the free width ---------- */
+function TreatmentsDesktop() {
+  const [ref, active] = useInView<HTMLDivElement>(0.15)
   const [open, setOpen] = useState(0)
   return (
-    <section style={{ position: 'relative', height: FRAME_H * s, overflow: 'hidden', background: T.s50 }}>
-      <div ref={ref} style={{ position: 'absolute', left: 0, top: 0, width: FRAME_W, height: FRAME_H, transform: `scale(${s})`, transformOrigin: 'top left' }}>
-        <div style={at(64, 120, 1312, 30)}><Eyebrow P={P} active={active} {...EYEBROW} /></div>
+    <section className="b-sec" style={{ background: T.s50 }}>
+      <div className="b-wrap" ref={ref}>
+        <SectionHead P={P} active={active} Reveal={Reveal} label={EYEBROW.label} index={EYEBROW.index} heading={HEADING} lead={NOTE} />
 
-        <div style={{ ...at(64, 214, 1312, 120), display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-          <h2 className={`${P}-h2`} style={{ margin: 0, width: 640 }}>
-            {HEADING.map((l, i) => <Reveal key={l} delay={i * 120}>{l}</Reveal>)}
-          </h2>
-          <Reveal delay={240}><p className={`${P}-body`} style={{ margin: 0, width: 340, color: T.muted }}>{NOTE}</p></Reveal>
-        </div>
-
-        <div style={{ ...at(64, 398, 1312, 600), display: 'flex', gap: 16 }}>
+        <div style={{ display: 'flex', gap: 24, height: 600 }}>
           {PANELS.map((panel, i) => {
             const isOpen = open === i
             const fg = panel.dark ? '#fff' : T.ink
             const ring = panel.dark ? 'rgba(255,255,255,0.4)' : T.light
             return (
-              <Reveal key={panel.num} delay={i * 110}>
+              <Reveal key={panel.num} delay={i * 110} className={`${P}-slot ${isOpen ? 'is-open' : ''}`}>
                 <div
                   className={`${P}-panel ${isOpen ? 'is-open' : ''}`}
-                  style={{ width: isOpen ? OPEN_W : CLOSED_W, background: panel.bg, color: fg }}
+                  style={{ background: panel.bg, color: fg }}
                   onClick={() => setOpen(i)}
                   role="button"
                   tabIndex={0}
@@ -126,17 +117,17 @@ function TreatmentsDesktop({ width }: { width: number }) {
                   <div className={`${P}-closed`} style={{ position: 'absolute', inset: 0 }} aria-hidden={isOpen}>
                     <span className={`${P}-num`} style={{ ...at(28, 28), borderColor: ring }}>{panel.num}</span>
                     <span className={`${P}-vtitle`} style={{ position: 'absolute', left: 30, bottom: 104 }}>{panel.title}</span>
-                    <span className={`${P}-circle`} style={{ ...at(CLOSED_W - 68, 532), borderColor: ring }}><Plus /></span>
+                    <span className={`${P}-circle`} style={{ position: 'absolute', left: 28, bottom: 28, borderColor: ring }}><Plus /></span>
                   </div>
 
                   {/* open state */}
-                  <div className={`${P}-open`} style={{ position: 'absolute', inset: 0, width: OPEN_W }} aria-hidden={!isOpen}>
+                  <div className={`${P}-open`} style={{ position: 'absolute', inset: 0 }} aria-hidden={!isOpen}>
                     {!panel.image && (
                       <span aria-hidden style={{ position: 'absolute', right: 28, top: 0, font: `500 220px/100% ${SERIF}`, letterSpacing: '-0.04em', opacity: panel.dark ? 0.1 : 0.08 }}>{panel.num}</span>
                     )}
-                    <div style={{ ...at(40, 236, OPEN_W - 80, 324), display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', alignItems: 'flex-start', gap: 20 }}>
+                    <div style={{ position: 'absolute', left: 40, right: 40, bottom: 40, minWidth: 380, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 22 }}>
                       <span className={`${P}-num`} style={{ borderColor: panel.dark ? 'rgba(255,255,255,0.5)' : T.light }}>{panel.num}</span>
-                      <h3 style={{ margin: 0, font: `500 44px/110% ${SERIF}`, letterSpacing: '-0.015em' }}>{panel.title}</h3>
+                      <h3 style={{ margin: 0, font: `500 clamp(32px,3vw,44px)/110% ${SERIF}`, letterSpacing: '-0.015em' }}>{panel.title}</h3>
                       <Items items={panel.items} />
                       <div style={{ paddingTop: 8 }}>
                         <ArrowButton P={P} label={cta.label} href={cta.href} tone={panel.dark ? 'light' : 'dark'} />
@@ -158,12 +149,9 @@ function TreatmentsMobile() {
   const [ref, active] = useInView<HTMLDivElement>(0.05)
   const [open, setOpen] = useState(0)
   return (
-    <section ref={ref} style={{ background: T.s50, padding: '72px 20px' }}>
-      <Eyebrow P={P} active={active} {...EYEBROW} />
-      <h2 className={`${P}-h2`} style={{ margin: '40px 0 16px', fontSize: 36 }}>
-        <Reveal>{HEADING.join(' ')}</Reveal>
-      </h2>
-      <Reveal delay={120}><p className={`${P}-body`} style={{ margin: '0 0 32px', color: T.muted }}>{NOTE}</p></Reveal>
+    <section className="b-sec" style={{ background: T.s50 }}>
+      <div ref={ref}>
+      <SectionHead P={P} active={active} Reveal={Reveal} label={EYEBROW.label} index={EYEBROW.index} heading={HEADING} lead={NOTE} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         {PANELS.map((panel, i) => {
           const isOpen = open === i
@@ -171,8 +159,8 @@ function TreatmentsMobile() {
           const ring = panel.dark ? 'rgba(255,255,255,0.4)' : T.light
           return (
             <Reveal key={panel.num} delay={i * 90}>
-              <div style={{ position: 'relative', borderRadius: 24, overflow: 'hidden', background: panel.bg, color: fg }}>
-                <PanelBackground p={panel} open={isOpen} />
+              <div style={{ position: 'relative', borderRadius: 28, overflow: 'hidden', background: panel.bg, color: fg }}>
+                <PanelBackground p={panel} open={isOpen} tag={{ left: 'auto', right: 16, bottom: 16 }} />
                 <button
                   onClick={() => setOpen(isOpen ? -1 : i)}
                   aria-expanded={isOpen}
@@ -195,16 +183,17 @@ function TreatmentsMobile() {
           )
         })}
       </div>
+      </div>
     </section>
   )
 }
 
 export default function Treatments() {
-  const [ref, width] = useSectionWidth<HTMLDivElement>(FRAME_W)
+  const [ref, width] = useSectionWidth<HTMLDivElement>(1440)
   return (
     <div id="services" ref={ref} className={`${P}-root`}>
       <style>{CSS}</style>
-      {width >= 768 ? <TreatmentsDesktop width={width} /> : <TreatmentsMobile />}
+      {width >= 900 ? <TreatmentsDesktop /> : <TreatmentsMobile />}
     </div>
   )
 }

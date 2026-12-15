@@ -3,7 +3,7 @@
    Desktop + tablet (>=768px): exactly one screen tall and wide; the 1440 × 900 frame scales to fit.
    Mobile (<768px): responsive single-column layout, height hugs the content.
    ========================================================================== */
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { site, nav, cta, media } from '../../data/site'
 import { T, SANS, SERIF, EASE, at, baseCss, createReveal, useSectionWidth, useViewportHeight, ArrowButton, RingMark, Media } from './kit'
 
@@ -54,10 +54,10 @@ function Brand({ size = 18 }: { size?: number }) {
     </a>
   )
 }
-function Background({ position }: { position: string }) {
+function Background({ position, tag }: { position: string; tag?: CSSProperties }) {
   return (
     <div className={`${P}-bg`} style={{ position: 'absolute', inset: 0 }}>
-      <Media src={media.hero} label="Hero background, photo or video" size="2880 × 1800" tone="dark" position={position} style={{ alignItems: 'flex-start', paddingTop: 150 }} />
+      <Media src={media.hero} label="Hero background, photo or video" size="2880 × 1800" tone="dark" position={position} tagStyle={tag} />
       <div style={{ position: 'absolute', inset: 0, background: GRADIENT }} />
     </div>
   )
@@ -73,7 +73,7 @@ function HeroDesktop({ width, height }: { width: number; height: number }) {
   const fromBottom = (top: number) => vh - (FRAME_H - top)
   return (
     <section style={{ position: 'relative', width: '100%', height, overflow: 'hidden', background: T.deep }}>
-      <Background position="58% 35%" />
+      <Background position="58% 35%" tag={{ left: 'auto', right: 40 * s, bottom: 'auto', top: 118 * s }} />
       <div style={{ position: 'absolute', left: 0, top: 0, width: vw, height: vh, transform: `scale(${s})`, transformOrigin: 'top left' }}>
 
         {/* top row: brand + nav */}
@@ -100,7 +100,7 @@ function HeroDesktop({ width, height }: { width: number; height: number }) {
               <Reveal key={line} delay={200 + i * 140}>{line}</Reveal>
             ))}
           </h1>
-          <div style={{ width: 340, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 28 }}>
+          <div style={{ width: 340, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 36 }}>
             <Reveal delay={500}>
               <p style={{ margin: 0, font: `400 16px/150% ${SANS}`, color: '#fff' }}>{INTRO}</p>
             </Reveal>
@@ -126,7 +126,7 @@ function HeroMobile() {
   const [open, setOpen] = useState(false)
   return (
     <section style={{ position: 'relative', display: 'flex', flexDirection: 'column', color: '#fff', overflow: 'hidden', background: T.deep }}>
-      <Background position="58% center" />
+      <Background position="58% center" tag={{ left: 20, right: 'auto', bottom: 'auto', top: 124 }} />
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,rgba(12,30,29,.35),rgba(12,30,29,0) 30%,rgba(12,30,29,.25) 55%,rgba(12,30,29,.6))' }} />
 
       <header style={{ position: 'relative', zIndex: 2, padding: '16px 20px 0' }}>

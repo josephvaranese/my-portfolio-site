@@ -151,10 +151,10 @@ export const faqs = [
 // placed in /public/images) or a .mp4/.webm file to show the real asset.
 export const media = {
   hero: '', // full-bleed hero background, 2880 × 1800, photo or looping video
-  aboutPortrait: '', // portrait card in Who we are, 840 × 1120
-  aboutSite: '', // site or team photo in Who we are, 840 × 600
-  teamMember: '', // team member portrait in For investigators, 600 × 640
-  investigatorSite: '', // wide image behind the onboarding card, 1120 × 1250
+  aboutPortrait: '', // tall portrait tile under the mission, 840 × 1200
+  aboutSite: '', // site or team photo tile under the mission, 840 × 600
+  teamMember: '', // team member photo in For investigators, 1000 × 600
+  investigatorSite: '', // wide image tile in For investigators, 1600 × 1000
   services: '', // first service panel background, 1060 × 1200
-  why: ['', '', '', ''], // one image per Why partner slide, 680 × 880
+  why: ['', '', '', ''], // one image per benefit tile (shown when opened), 1200 × 700
 };

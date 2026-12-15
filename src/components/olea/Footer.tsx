@@ -3,7 +3,7 @@
    Contact call-to-action, link columns, and a giant "360" wordmark whose digits rise in.
    ========================================================================== */
 import { site, nav } from '../../data/site'
-import { T, SANS, SERIF, EASE, at, baseCss, createReveal, useInView, useSectionWidth, Arrow, RingMark } from './kit'
+import { T, SANS, SERIF, EASE, baseCss, BENTO_CSS, createReveal, useInView, Arrow } from './kit'
 
 /* ---------- content ---------- */
 const c = site.contact
@@ -28,12 +28,14 @@ const WORDMARK = '360'
 
 /* ---------- section kit ---------- */
 const P = 'foot'
-const FRAME_W = 1440
-const FRAME_H = 760
 const Reveal = createReveal(P)
 
 const CSS = `
 ${baseCss(P)}
+${BENTO_CSS}
+.${P}-bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.${P}-wm{font-size:clamp(140px,21vw,300px)!important}
+.b-deep .${P}-action{border-color:transparent}
 .${P}-letter{display:inline-block;transform:translateY(105%);transition:transform 1.2s ${EASE}}
 .${P}-letter.is-on{transform:none}
 .${P}-link{position:relative;display:inline-block;font:400 15px/150% ${SANS};color:${T.ink}}
@@ -56,14 +58,6 @@ a.${P}-small:hover::after{transform:scaleX(1)}
 `
 
 /* ---------- shared pieces ---------- */
-function Brand() {
-  return (
-    <a href="#top" style={{ display: 'inline-flex', alignItems: 'center', gap: 12, color: T.deep }}>
-      <RingMark size={34} />
-      <span style={{ font: `500 19px/150% ${SERIF}`, color: T.ink }}>{BRAND.name}</span>
-    </a>
-  )
-}
 function Actions() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -92,7 +86,7 @@ function Column({ col, delay }: { col: (typeof COLUMNS)[number]; delay: number }
 }
 function Wordmark({ active, size }: { active: boolean; size: number }) {
   return (
-    <div aria-hidden style={{ overflow: 'hidden', font: `500 ${size}px/90% ${SERIF}`, letterSpacing: '-0.04em', color: T.deep, whiteSpace: 'nowrap' }}>
+    <div aria-hidden className={`${P}-wm`} style={{ overflow: 'hidden', font: `500 ${size}px/90% ${SERIF}`, letterSpacing: '-0.04em', color: T.deep, whiteSpace: 'nowrap' }}>
       {Array.from(WORDMARK).map((ch, i) => (
         <span key={i} data-anim className={`${P}-letter ${active ? 'is-on' : ''}`} style={{ transitionDelay: active ? `${i * 110}ms` : '0ms' }}>{ch}</span>
       ))}
@@ -115,59 +109,35 @@ function Meta({ align }: { align: 'flex-end' | 'flex-start' }) {
   )
 }
 
-/* ---------- desktop: 1440 × 760 artboard ---------- */
-function FooterDesktop({ width }: { width: number }) {
-  const s = width / FRAME_W
-  const [ref, active] = useInView<HTMLDivElement>(0.25)
-  return (
-    <footer style={{ position: 'relative', height: FRAME_H * s, overflow: 'hidden', background: T.s200 }}>
-      <div ref={ref} style={{ position: 'absolute', left: 0, top: 0, width: FRAME_W, height: FRAME_H, transform: `scale(${s})`, transformOrigin: 'top left' }}>
-        <Reveal style={{ ...at(64, 96, 440, 260), display: 'flex', flexDirection: 'column', gap: 22 }}>
-          <Brand />
-          <p className={`${P}-body`} style={{ margin: 0, width: 420 }}>{BRAND.note}</p>
-          <Actions />
-        </Reveal>
-        {COLUMNS.map((col, i) => (
-          <div key={col.title} style={at(600 + i * (240 + 48), 96, 240)}><Column col={col} delay={100 + i * 100} /></div>
-        ))}
-        <div data-anim className={`${P}-line ${active ? 'is-on' : ''}`} style={{ ...at(64, 400, 1312, 1), background: T.line }} />
-        <div style={{ ...at(64, 440, 1312, 280), display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end' }}>
-          <Wordmark active={active} size={300} />
-          <Reveal delay={300} style={{ paddingBottom: 28 }}><Meta align="flex-end" /></Reveal>
-        </div>
-      </div>
-    </footer>
-  )
-}
-
-/* ---------- mobile ---------- */
-function FooterMobile() {
-  const [ref, active] = useInView<HTMLDivElement>(0.1)
-  return (
-    <footer ref={ref} style={{ background: T.s200, padding: '64px 20px 32px' }}>
-      <Reveal style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-        <Brand />
-        <p className={`${P}-body`} style={{ margin: 0 }}>{BRAND.note}</p>
-        <Actions />
-      </Reveal>
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr', gap: 36, marginTop: 48 }}>
-        {COLUMNS.map((col, i) => (
-          <div key={col.title}><Column col={col} delay={i * 80} /></div>
-        ))}
-      </div>
-      <div data-anim className={`${P}-line ${active ? 'is-on' : ''}`} style={{ height: 1, background: T.line, margin: '44px 0 28px' }} />
-      <Wordmark active={active} size={150} />
-      <div style={{ marginTop: 28 }}><Meta align="flex-start" /></div>
-    </footer>
-  )
-}
-
 export default function Footer() {
-  const [ref, width] = useSectionWidth<HTMLDivElement>(FRAME_W)
+  const [ref, active] = useInView<HTMLDivElement>(0.15)
   return (
-    <div id="contact" ref={ref} className={`${P}-root`}>
+    <div id="contact" className={`${P}-root`}>
       <style>{CSS}</style>
-      {width >= 768 ? <FooterDesktop width={width} /> : <FooterMobile />}
+      <footer className="b-sec" style={{ background: T.s200, paddingBottom: 40 }}>
+        <div className="b-wrap" ref={ref}>
+          <div className="b-grid">
+            <Reveal className="b-tile b-deep" style={{ gridColumn: 'span 6', gridRow: 'span 2', gap: 28, justifyContent: 'space-between' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+                <span className="b-label">Talk to us</span>
+                <h2 className="b-h2" style={{ fontSize: 'clamp(32px,3.4vw,48px)' }}>Let’s run your next study together.</h2>
+                <p className="b-text">{BRAND.note}</p>
+              </div>
+              <Actions />
+            </Reveal>
+            {COLUMNS.map((col, i) => (
+              <div key={col.title} className={`b-tile b-paper ${i < 2 ? 'b-half' : ''}`} style={{ gridColumn: i === 2 ? 'span 6' : 'span 3' }}>
+                <Column col={col} delay={100 + i * 100} />
+              </div>
+            ))}
+          </div>
+          <div data-anim className={`${P}-line ${active ? 'is-on' : ''}`} style={{ height: 1, background: T.line, margin: 'clamp(64px,8vw,112px) 0 32px' }} />
+          <div className={`${P}-bottom`}>
+            <Wordmark active={active} size={300} />
+            <Reveal delay={300} style={{ paddingBottom: 28 }}><Meta align="flex-end" /></Reveal>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

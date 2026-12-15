@@ -1,17 +1,19 @@
 /* ==========================================================================
-   03 · FOR INVESTIGATORS
-   Study-area chips, a team member card and the onboarding plan over a site image.
+   03 · FOR INVESTIGATORS (expandable bento)
+   Study areas and onboarding open for detail; a team member tile and a site image.
    ========================================================================== */
-import type { CSSProperties } from 'react'
 import { studyAreas, onboarding, piValue, media } from '../../data/site'
-import { T, SANS, SERIF, EASE, at, baseCss, createReveal, useInView, useSectionWidth, ArrowButton, Eyebrow, Media } from './kit'
+import { T, SANS, SERIF, EASE, baseCss, BENTO_CSS, createReveal, useInView, ArrowButton, Media, ExpandTile, useExpand, SectionHead } from './kit'
 
 /* ---------- content ---------- */
-const EYEBROW = { label: 'For investigators', index: '[ 02 ]' }
-const HEADING = ['More trials,', 'less admin']
-const INTRO = `${piValue[0].title} ${piValue[0].body.charAt(0).toLowerCase()}${piValue[0].body.slice(1)} ${piValue[1].body}`
-const CHIPS_LABEL = 'Current study areas'
-const CHIPS = studyAreas.map((a) => a.name)
+const HEAD = {
+  label: 'For investigators',
+  index: '[ 02 ]',
+  heading: ['More trials,', 'less admin'],
+  lead: `${piValue[0].title} ${piValue[0].body.charAt(0).toLowerCase()}${piValue[0].body.slice(1)} ${piValue[1].body}`,
+}
+const AREAS = { label: 'Current study areas', title: 'Five study areas today, with room to grow' }
+const ONBOARD = { label: 'Your onboarding', title: 'About 4 weeks' }
 // TODO: replace with a real team member, their role and a line in their own words.
 const TEAM = {
   name: '[Team member name]',
@@ -19,145 +21,85 @@ const TEAM = {
   quote: '“[A short line from your team, in their own words.]”',
   cta: { label: 'Become an affiliated investigator', href: '#contact' },
 }
-const ONBOARDING = { label: 'Onboarding', value: 'About 4 weeks' }
 
 /* ---------- section kit ---------- */
 const P = 'feat'
-const FRAME_W = 1440
-const FRAME_H = 960
 const Reveal = createReveal(P)
 
 const CSS = `
 ${baseCss(P)}
-.${P}-chip{display:inline-block;padding:9px 16px;border-radius:10px;background:#fff;color:${T.ink};font:400 13px/145% ${SANS};transition:background .35s,color .35s,transform .35s;cursor:default;white-space:nowrap}
-.${P}-chip:hover{background:${T.deep};color:#fff;transform:translateY(-2px)}
-.${P}-fill{transform:scaleX(0);transform-origin:left;transition:transform 1.6s ${EASE} .4s}
-.${P}-fill.is-on{transform:scaleX(1)}
-.${P}-pill{flex:1;height:44px;border-radius:11px;transform:scaleY(0);transform-origin:bottom;transition:transform .7s ${EASE}}
+${BENTO_CSS}
+.${P}-pill{border-radius:10px;transform:scaleY(0);transform-origin:bottom;transition:transform .7s ${EASE}}
 .${P}-pill.is-on{transform:scaleY(1)}
+.${P}-chip{transition:background .35s,color .35s,transform .35s}
+.${P}-chip:hover{background:${T.deep};color:#fff;transform:translateY(-2px)}
 .${P}-zoom{transition:transform 1.4s ${EASE}}
-.${P}-media:hover .${P}-zoom{transform:scale(1.05)}
-.${P}-micro{font:500 10px/120% ${SANS};letter-spacing:.06em;text-transform:uppercase;color:${T.muted}}
-.${P}-cap{font:400 12px/140% ${SANS};color:${T.muted}}
-@media (prefers-reduced-motion:reduce){.${P}-fill,.${P}-pill{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}}
+.b-tile:hover .${P}-zoom{transform:scale(1.04)}
+@media (prefers-reduced-motion:reduce){.${P}-pill{transform:none!important;transition:none!important}}
 `
 
-/* ---------- shared pieces ---------- */
-function Chips({ width }: { width?: number }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-      <span className={`${P}-micro`}>{CHIPS_LABEL}</span>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, width }}>
-        {CHIPS.map((c, i) => (
-          <Reveal key={c} delay={150 + i * 70}><span className={`${P}-chip`}>{c}</span></Reveal>
-        ))}
-      </div>
-    </div>
-  )
-}
-function TeamPhoto({ active, style }: { active: boolean; style: CSSProperties }) {
-  return (
-    <div className={`${P}-media`} style={{ position: 'relative', borderRadius: 20, overflow: 'hidden', ...style }}>
-      <Media className={`${P}-zoom`} src={media.teamMember} label="Team member portrait" size="600 × 640" tone="dark" position="center top" />
-      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(0,0,0,0) 55%, rgba(12,30,29,0.7) 100%)' }} />
-      <div style={{ position: 'absolute', left: 22, right: 22, bottom: 22 }}>
-        <div className={`${P}-micro`} style={{ color: '#fff' }}>{ONBOARDING.label} · {ONBOARDING.value.toLowerCase()}</div>
-        <div style={{ position: 'relative', marginTop: 12, height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.28)' }}>
-          <div data-anim className={`${P}-fill ${active ? 'is-on' : ''}`} style={{ position: 'absolute', left: 0, top: 0, height: 6, width: '100%', borderRadius: 3, background: T.soft }} />
-        </div>
-      </div>
-    </div>
-  )
-}
-function TeamInfo({ nameSize = 34 }: { nameSize?: number }) {
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 12 }}>
-      <Reveal><h3 style={{ margin: 0, font: `500 ${nameSize}px/118% ${SERIF}`, letterSpacing: '-0.01em', color: T.ink }}>{TEAM.name}</h3></Reveal>
-      <Reveal delay={80}><p className={`${P}-body`} style={{ margin: 0, color: T.muted }}>{TEAM.role}</p></Reveal>
-      <Reveal delay={160}><p className={`${P}-body`} style={{ margin: 0, width: 320, maxWidth: '100%', color: T.ink }}>{TEAM.quote}</p></Reveal>
-      <Reveal delay={240} style={{ paddingTop: 12 }}><ArrowButton P={P} label={TEAM.cta.label} href={TEAM.cta.href} /></Reveal>
-    </div>
-  )
-}
-/** Onboarding plan: four steps, a bar per step that grows in order. */
-function Plan({ active, style, compact = false }: { active: boolean; style: CSSProperties; compact?: boolean }) {
-  return (
-    <div style={{ background: '#fff', borderRadius: 18, padding: compact ? 18 : 22, display: 'flex', flexDirection: 'column', gap: 18, boxSizing: 'border-box', ...style }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-        <span className={`${P}-micro`}>Your onboarding plan</span>
-        <span style={{ font: `500 ${compact ? 24 : 30}px/110% ${SERIF}`, color: T.ink }}>{ONBOARDING.value}</span>
-      </div>
-      <ol style={{ display: 'grid', gridTemplateColumns: compact ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)', gap: compact ? 12 : 8 }}>
-        {onboarding.map((o, i) => (
-          <li key={o.step} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-            <span data-anim className={`${P}-pill ${active ? 'is-on' : ''}`} style={{ height: compact ? 10 : 34 + i * 8, background: i === onboarding.length - 1 ? T.deep : T.light, transitionDelay: active ? `${300 + i * 140}ms` : '0ms' }} />
-            <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-              <span className={`${P}-cap`} style={{ color: T.ink, fontSize: compact ? 11 : 12 }}>{o.step}</span>
-              <span className={`${P}-cap`} style={{ fontSize: compact ? 10 : 11 }}>{o.when}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  )
-}
-
-/* ---------- desktop: 1440 × 960 artboard ---------- */
-function FeaturedDesktop({ width }: { width: number }) {
-  const s = width / FRAME_W
-  const [ref, active] = useInView<HTMLDivElement>(0.2)
-  return (
-    <section style={{ position: 'relative', height: FRAME_H * s, overflow: 'hidden', background: T.s100 }}>
-      <div ref={ref} style={{ position: 'absolute', left: 0, top: 0, width: FRAME_W, height: FRAME_H, transform: `scale(${s})`, transformOrigin: 'top left' }}>
-        <div style={at(64, 120, 1312, 30)}><Eyebrow P={P} active={active} {...EYEBROW} /></div>
-
-        <h2 className={`${P}-h2`} style={{ ...at(64, 204, 640, 120), margin: 0 }}>
-          {HEADING.map((l, i) => <Reveal key={l} delay={i * 120}>{l}</Reveal>)}
-        </h2>
-        <Reveal delay={200} style={at(64, 336, 600)}><p className={`${P}-body`} style={{ margin: 0, color: T.muted, width: 520 }}>{INTRO}</p></Reveal>
-        <div style={at(64, 410, 600, 82)}><Chips width={600} /></div>
-
-        <TeamPhoto active={active} style={at(64, 540, 300, 320)} />
-        <div style={at(404, 572, 380, 260)}><TeamInfo /></div>
-
-        <div className={`${P}-media`} style={{ ...at(816, 214, 560, 646), borderRadius: 24, overflow: 'hidden' }}>
-          <Media className={`${P}-zoom`} src={media.investigatorSite} label="Investigator at their site" size="1120 × 1290" />
-          <Plan active={active} style={at(28, 28, 504)} />
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------- mobile ---------- */
-function FeaturedMobile() {
-  const [ref, active] = useInView<HTMLDivElement>(0.05)
-  return (
-    <section ref={ref} style={{ background: T.s100, padding: '72px 20px' }}>
-      <Eyebrow P={P} active={active} {...EYEBROW} />
-      <h2 className={`${P}-h2`} style={{ margin: '40px 0 16px', fontSize: 36 }}>
-        <Reveal>{HEADING.join(' ')}</Reveal>
-      </h2>
-      <Reveal delay={100}><p className={`${P}-body`} style={{ margin: '0 0 28px', color: T.muted }}>{INTRO}</p></Reveal>
-      <Chips />
-      <div style={{ marginTop: 40 }}>
-        <TeamInfo nameSize={28} />
-      </div>
-      <TeamPhoto active={active} style={{ marginTop: 24, height: 380 }} />
-      <div style={{ position: 'relative', marginTop: 16, borderRadius: 24, overflow: 'hidden', height: 460 }}>
-        <Media src={media.investigatorSite} label="Investigator at their site" size="1120 × 1290" position="center 70%" />
-        <Plan active={active} compact style={{ position: 'absolute', left: 14, right: 14, top: 14 }} />
-      </div>
-    </section>
-  )
-}
-
 export default function Featured() {
-  const [ref, width] = useSectionWidth<HTMLDivElement>(FRAME_W)
+  const [ref, active] = useInView<HTMLDivElement>(0.1)
+  const [open, toggle] = useExpand<string>()
   return (
-    <div id="investigators" ref={ref} className={`${P}-root`}>
+    <div id="investigators" className={`${P}-root`}>
       <style>{CSS}</style>
-      {width >= 768 ? <FeaturedDesktop width={width} /> : <FeaturedMobile />}
+      <section className="b-sec" style={{ background: T.s100 }}>
+        <div className="b-wrap" ref={ref}>
+          <SectionHead P={P} active={active} Reveal={Reveal} {...HEAD} />
+
+          <div className="b-grid">
+            <ExpandTile id="feat-areas" tone="sage" span={7} open={open === 'areas'} onToggle={() => toggle('areas')}
+              head={<>
+                <span className="b-label">{AREAS.label}</span>
+                <span className="b-title">{AREAS.title}</span>
+                <span style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 8 }}>
+                  {studyAreas.map((a, i) => <Reveal key={a.name} delay={120 + i * 70}><span className={`b-chip ${P}-chip`}>{a.name}</span></Reveal>)}
+                </span>
+              </>}>
+              <dl style={{ margin: 0, display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(180px,1fr))', gap: '18px 28px' }}>
+                {studyAreas.map((a) => (
+                  <div key={a.name}>
+                    <dt style={{ font: `500 18px/1.3 ${SERIF}` }}>{a.name}</dt>
+                    <dd style={{ margin: '4px 0 0', font: `400 14px/1.55 ${SANS}`, color: T.muted }}>{a.body}</dd>
+                  </div>
+                ))}
+              </dl>
+            </ExpandTile>
+
+            <ExpandTile id="feat-onboard" tone="paper" span={5} open={open === 'onboard'} onToggle={() => toggle('onboard')}
+              head={<>
+                <span className="b-label">{ONBOARD.label}</span>
+                <span className="b-title">{ONBOARD.title}</span>
+                <span aria-hidden style={{ display: 'grid', gridTemplateColumns: `repeat(${onboarding.length},1fr)`, alignItems: 'end', gap: 8, paddingTop: 12, height: 84 }}>
+                  {onboarding.map((o, i) => (
+                    <span key={o.step} className={`${P}-pill ${active ? 'is-on' : ''}`} style={{ height: 30 + i * 16, background: i === onboarding.length - 1 ? T.deep : T.light, transitionDelay: active ? `${300 + i * 140}ms` : '0ms' }} />
+                  ))}
+                </span>
+              </>}>
+              <ol className="b-list">
+                {onboarding.map((o) => <li key={o.step}><span><strong style={{ fontWeight: 500 }}>{o.step}</strong> <span style={{ color: T.muted }}>· {o.when}</span></span></li>)}
+              </ol>
+            </ExpandTile>
+
+            <div className="b-tile b-paper" style={{ gridColumn: 'span 5', padding: 0, viewTransitionName: 'feat-team' }}>
+              <div style={{ position: 'relative', height: 300 }}>
+                <Media className={`${P}-zoom`} src={media.teamMember} label="Team member portrait" size="1000 × 600" tone="dark" position="center top" />
+              </div>
+              <div style={{ padding: '8px 36px 36px', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
+                <h3 className="b-title">{TEAM.name}</h3>
+                <p className="b-text" style={{ fontSize: 15 }}>{TEAM.role}</p>
+                <p className="b-text" style={{ color: T.ink }}>{TEAM.quote}</p>
+                <div style={{ paddingTop: 12 }}><ArrowButton P={P} label={TEAM.cta.label} href={TEAM.cta.href} /></div>
+              </div>
+            </div>
+
+            <div className="b-tile is-media b-mist" style={{ gridColumn: 'span 7', minHeight: 480, viewTransitionName: 'feat-site' }}>
+              <Media className={`${P}-zoom`} src={media.investigatorSite} label="Investigator at their site" size="1600 × 1000" />
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   )
 }

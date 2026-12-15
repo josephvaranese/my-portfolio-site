@@ -4,7 +4,8 @@
    Every section keeps its own prefixed CSS; this file holds the hooks,
    brand tokens and small pieces they all share.
    ========================================================================== */
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type JSX } from 'react'
+import { flushSync } from 'react-dom'
 
 /* ---------- brand tokens (360 Research Partners design system) ---------- */
 export const T = {
@@ -150,8 +151,8 @@ export function RingMark({ size = 34, color = 'currentColor', accent = T.accent,
  * Image or video slot. With no `src` it shows a labeled placeholder so the missing asset is obvious.
  * Add the file path in src/data/site.ts (media) and it renders the real image or video instead.
  */
-export function Media({ src, alt = '', label, size, tone = 'light', className, style, position = 'center' }: {
-  src?: string; alt?: string; label: string; size: string; tone?: 'light' | 'dark'; className?: string; style?: CSSProperties; position?: string
+export function Media({ src, alt = '', label, size, tone = 'light', className, style, position = 'center', tagStyle }: {
+  src?: string; alt?: string; label: string; size: string; tone?: 'light' | 'dark'; className?: string; style?: CSSProperties; position?: string; tagStyle?: CSSProperties
 }) {
   const fill: CSSProperties = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: position }
   if (src) {
@@ -162,20 +163,23 @@ export function Media({ src, alt = '', label, size, tone = 'light', className, s
   const dark = tone === 'dark'
   return (
     <div className={className} role="img" aria-label={`Placeholder: ${label}`} style={{
-      ...fill,
+      ...fill, overflow: 'hidden',
       background: dark
-        ? `repeating-linear-gradient(135deg, rgba(255,255,255,.035) 0 2px, transparent 2px 22px), linear-gradient(160deg, ${T.brand} 0%, ${T.deep} 70%)`
-        : `repeating-linear-gradient(135deg, rgba(24,61,59,.05) 0 2px, transparent 2px 22px), linear-gradient(160deg, ${T.s200} 0%, ${T.s300} 100%)`,
-      display: 'flex', alignItems: 'center', justifyContent: 'center', ...style,
+        ? `linear-gradient(160deg, ${T.brand} 0%, ${T.deep} 75%)`
+        : `linear-gradient(160deg, ${T.s200} 0%, ${T.s300} 100%)`,
+      ...style,
     }}>
+      {/* soft drifting light, so the slot reads as a finished surface until the real asset arrives */}
+      <span aria-hidden className="kit-glow" style={{ position: 'absolute', inset: '-30%', background: dark
+        ? 'radial-gradient(40% 35% at 30% 30%, rgba(143,186,177,.38), transparent 70%), radial-gradient(35% 30% at 75% 70%, rgba(205,226,220,.22), transparent 70%)'
+        : 'radial-gradient(40% 35% at 30% 30%, rgba(255,255,255,.75), transparent 70%), radial-gradient(35% 30% at 75% 70%, rgba(143,186,177,.35), transparent 70%)' }} />
       <span style={{
-        display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 4, padding: '10px 16px', borderRadius: 10,
-        border: `1px dashed ${dark ? 'rgba(255,255,255,.35)' : 'rgba(24,61,59,.3)'}`,
-        background: dark ? 'rgba(0,0,0,.12)' : 'rgba(255,255,255,.5)',
-        color: dark ? 'rgba(255,255,255,.8)' : T.muted, font: `500 11px/1.3 ${SANS}`, letterSpacing: '.04em', textTransform: 'uppercase', textAlign: 'center',
+        position: 'absolute', left: 16, bottom: 16, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '6px 10px', borderRadius: 999,
+        background: dark ? 'rgba(0,0,0,.22)' : 'rgba(255,255,255,.7)', backdropFilter: 'blur(6px)',
+        color: dark ? 'rgba(255,255,255,.85)' : T.muted, font: `500 10px/1.2 ${SANS}`, letterSpacing: '.04em', textTransform: 'uppercase', whiteSpace: 'nowrap', maxWidth: 'calc(100% - 32px)', overflow: 'hidden', textOverflow: 'ellipsis', ...tagStyle,
       }}>
-        <span>Image placeholder · {label}</span>
-        <span style={{ opacity: 0.75, letterSpacing: '.02em' }}>{size}</span>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M21 16l-5-5-8 8" /></svg>
+        {label} · {size}
       </span>
     </div>
   )
@@ -219,8 +223,10 @@ export function baseCss(P: string) {
 .${P}-body{font:400 15px/155% ${SANS}}
 .${P}-h2{font:500 52px/110% ${SERIF};letter-spacing:-.015em;color:${T.ink}}
 .kit-spin{animation:kit-spin 40s linear infinite}
+.kit-glow{animation:kit-drift 18s ease-in-out infinite alternate}
+@keyframes kit-drift{from{transform:translate(-4%,-3%) scale(1)}to{transform:translate(5%,4%) scale(1.08)}}
 @keyframes kit-spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.${P}-rv,.${P}-line{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}.kit-spin{animation:none}}
+@media (prefers-reduced-motion:reduce){.${P}-rv,.${P}-line{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}.kit-spin,.kit-glow{animation:none}}
 `
 }
 
@@ -234,5 +240,117 @@ export function Eyebrow({ P, active, label, index, dark = false }: { P: string; 
         <span className={`${P}-idx`} style={dark ? { color: 'rgba(255,255,255,.6)' } : undefined}>{index}</span>
       </div>
     </div>
+  )
+}
+
+/* ==========================================================================
+   Bento system: shared section spacing, 12-column grid, tiles and expandable tiles.
+   Sections render <style>{BENTO_CSS}</style>; duplicates are harmless.
+   ========================================================================== */
+export const BENTO_CSS = `
+.b-sec{padding:clamp(112px,12vw,184px) clamp(20px,4.45vw,64px)}
+.b-wrap{max-width:1312px;margin:0 auto}
+.b-head{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:48px;align-items:end;margin:64px 0 80px}
+.b-h2{margin:0;font:500 clamp(38px,4.3vw,62px)/1.06 ${SERIF};letter-spacing:-.02em;color:inherit}
+.b-lead{margin:0;font:400 17px/1.65 ${SANS};color:${T.muted};max-width:440px;justify-self:end}
+.b-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;grid-auto-flow:row dense}
+.b-tile{position:relative;border-radius:28px;padding:clamp(26px,2.6vw,40px);overflow:hidden;display:flex;flex-direction:column;gap:24px;min-width:0;transition:box-shadow .6s ${EASE},transform .6s ${EASE}}
+.b-tile.is-media{padding:0;min-height:320px}
+.b-tile:hover{box-shadow:0 28px 48px -34px rgba(24,61,59,.5)}
+.b-linen{background:${T.s100};color:${T.ink}}
+.b-paper{background:#fff;color:${T.ink}}
+.b-mist{background:${T.s200};color:${T.ink}}
+.b-sage{background:${T.s300};color:${T.ink}}
+.b-soft{background:${T.soft};color:${T.ink}}
+.b-deep{background:${T.deep};color:#fff}
+.b-brand{background:${T.brand};color:#fff}
+.b-dark-ink{color:#fff}
+.b-label{font:500 11px/1.3 ${SANS};letter-spacing:.06em;text-transform:uppercase;color:${T.brand}}
+.b-deep .b-label,.b-brand .b-label{color:${T.soft}}
+.b-title{margin:0;font:500 clamp(24px,2.1vw,30px)/1.18 ${SERIF};letter-spacing:-.01em}
+.b-text{margin:0;font:400 16px/1.65 ${SANS};color:${T.muted};max-width:560px}
+.b-deep .b-text,.b-brand .b-text{color:rgba(255,255,255,.82)}
+.b-num{font:500 clamp(64px,6vw,88px)/1 ${SERIF};letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.b-badge{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid ${T.light};font:400 12px/1 ${SANS};flex:none}
+.b-deep .b-badge,.b-brand .b-badge{border-color:rgba(255,255,255,.4)}
+.b-x{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:1px solid ${T.light};flex:none;transition:transform .5s ${EASE},background .35s,color .35s,border-color .35s}
+.b-deep .b-x,.b-brand .b-x{border-color:rgba(255,255,255,.45)}
+.b-toggle{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;width:100%}
+.b-toggle:focus-visible{outline:2px solid ${T.brand};outline-offset:6px;border-radius:12px}
+.b-toggle:hover .b-x{background:${T.deep};border-color:${T.deep};color:#fff;transform:rotate(90deg)}
+.b-deep .b-toggle:hover .b-x,.b-brand .b-toggle:hover .b-x{background:#fff;border-color:#fff;color:${T.deep}}
+.is-open>.b-toggle .b-x,.is-open .b-toggle .b-x{transform:rotate(45deg)}
+.b-acc{display:grid;grid-template-rows:0fr;transition:grid-template-rows .7s ${EASE}}
+.b-acc>div{overflow:hidden;min-height:0}
+.is-open>.b-acc{grid-template-rows:1fr}
+.b-acc .b-in{opacity:0;transform:translateY(12px);transition:opacity .4s,transform .6s ${EASE}}
+.is-open>.b-acc .b-in{opacity:1;transform:none;transition-delay:.15s}
+.b-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px}
+.b-list li{display:flex;gap:12px;align-items:baseline;font:400 15px/1.55 ${SANS}}
+.b-list li::before{content:'';flex:none;width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.55;transform:translateY(-2px)}
+.b-chip{display:inline-block;padding:9px 16px;border-radius:999px;background:#fff;color:${T.ink};font:400 13px/1.45 ${SANS};white-space:nowrap}
+@media (max-width:900px){.b-head{grid-template-columns:1fr;gap:24px;margin:48px 0 56px}.b-lead{justify-self:start}.b-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.b-grid>*{grid-column:span 6!important;grid-row:auto!important}.b-grid>.b-half{grid-column:span 3!important}}
+@media (max-width:560px){.b-grid{gap:16px}.b-grid>.b-half{grid-column:span 6!important}}
+@media (prefers-reduced-motion:reduce){.b-acc,.b-acc .b-in,.b-x,.b-tile{transition:none!important}::view-transition-group(*){animation:none!important}}
+::view-transition-group(*){animation-duration:.6s;animation-timing-function:${EASE}}
+`
+
+/** Single-open expand state. Uses the View Transitions API (when available) so the bento grid morphs as tiles resize. */
+export function useExpand<K extends string | number>(initial: K | null = null) {
+  const [open, setOpen] = useState<K | null>(initial)
+  const toggle = (k: K) => {
+    const next = open === k ? null : k
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown }
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (doc.startViewTransition && !reduce) doc.startViewTransition(() => flushSync(() => setOpen(next)))
+    else setOpen(next)
+  }
+  return [open, toggle] as const
+}
+
+export function PlusIcon() {
+  return (
+    <svg width={16} height={16} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" aria-hidden>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  )
+}
+
+/**
+ * Bento tile that opens to show more. `head` is always visible (inside the toggle button);
+ * `children` show when open. `span`/`openSpan` are grid-column spans on the 12-column grid.
+ */
+export function ExpandTile({ id, open, onToggle, tone = 'linen', span, openSpan, rows, head, children, top, className = '', style }: {
+  id: string; open: boolean; onToggle: () => void; tone?: string; span: number; openSpan?: number; rows?: number
+  head: ReactNode; children: ReactNode; top?: ReactNode; className?: string; style?: CSSProperties
+}) {
+  const panel = `${id}-more`
+  return (
+    <div className={`b-tile b-${tone} ${open ? 'is-open' : ''} ${className}`} style={{ gridColumn: `span ${open && openSpan ? openSpan : span}`, gridRow: rows ? `span ${rows}` : undefined, viewTransitionName: id, ...style } as CSSProperties}>
+      {top}
+      <button className="b-toggle" onClick={onToggle} aria-expanded={open} aria-controls={panel}>
+        <span style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0, flex: 1 }}>{head}</span>
+        <span className="b-x"><PlusIcon /></span>
+      </button>
+      <div className="b-acc" id={panel} role="region">
+        <div><div className="b-in" style={{ paddingTop: 4 }}>{children}</div></div>
+      </div>
+    </div>
+  )
+}
+
+/** Section label + heading + lead paragraph, with the drawn rule above. */
+export function SectionHead({ P, active, label, index, heading, lead, dark = false, Reveal }: {
+  P: string; active: boolean; label: string; index: string; heading: string[]; lead?: string; dark?: boolean
+  Reveal: (p: { children: ReactNode; delay?: number; style?: CSSProperties; className?: string }) => JSX.Element
+}) {
+  return (
+    <>
+      <Eyebrow P={P} active={active} label={label} index={index} dark={dark} />
+      <div className="b-head">
+        <h2 className="b-h2">{heading.map((l, i) => <Reveal key={l} delay={i * 120}>{l}</Reveal>)}</h2>
+        {lead && <Reveal delay={240} className="b-lead" style={dark ? { color: 'rgba(255,255,255,.8)' } : undefined}>{lead}</Reveal>}
+      </div>
+    </>
   )
 }
