@@ -288,7 +288,7 @@ const nodes = Array.from({ length: 8 }, (_, i) => {
             {site.contact.phone && (
               <div>
                 <dt>Phone</dt>
-                <dd><a href={`tel:${site.contact.phone.replace(/[^+\d]/g, '')}`}>{site.contact.phone}</a></dd>
+                <dd><a href={`tel:+1${site.contact.phone.replace(/\D/g, '')}`}>{site.contact.phone}</a></dd>
               </div>
             )}
             <div>
