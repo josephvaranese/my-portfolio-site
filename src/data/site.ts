@@ -11,22 +11,23 @@ export const site = {
   vision:
     'Strong clinical leadership plus professional research operations: a partnership built to last and to scale.',
   contact: {
-    email: 'info@360researchpartners.com', // TODO: confirm address
-    phone: '', // TODO: add main phone, e.g. '+1 (555) 000-0000'
-    location: '[City, State]', // TODO: add city and state
-    hours: 'Monday to Friday, 9 AM to 5 PM', // TODO: confirm hours and time zone
+    email: 'contact@360researchpartners.com',
+    phone: '(305) 322-2647',
+    location: 'Miami, FL',
+    hours: 'Monday to Friday, 9 AM to 5 PM CT', // TODO: Miami is on Eastern time; confirm CT is intended
   },
   linkedin: '', // TODO: add LinkedIn URL if available
 };
 
 export const nav = [
   { href: '#about', label: 'About' },
+  { href: '#investigators', label: 'For investigators' },
   { href: '#services', label: 'Services' },
   { href: '#values', label: 'Values' },
-  { href: '#investigators', label: 'For investigators' },
-  { href: '#studies', label: 'Study areas' },
-  { href: '#contact', label: 'Contact' },
+  { href: '#faq', label: 'FAQ' },
 ];
+
+export const cta = { label: 'Talk to us', href: '#contact' };
 
 export const lifecycle = [
   'Study identification',
@@ -74,7 +75,6 @@ export const piValue = [
   { title: 'Room to grow', body: 'New protocols and therapeutic areas.' },
 ];
 
-// Shown one at a time on the spinning 360 ring.
 export const values = [
   { title: 'Clinical leadership', body: 'Medical judgment always stays with the investigator.' },
   { title: 'Transparency', body: 'Clear roles, predictable costs, everything in writing.' },
@@ -108,3 +108,53 @@ export const studyAreas = [
   { name: 'Acne', body: 'Moderate to severe acne.' },
   { name: 'Psoriasis', body: 'Plaque psoriasis and related conditions.' },
 ];
+
+// Which audience each value speaks to most (drives the filter chips in the Values section).
+export const valueAudiences: Record<string, ('Investigators' | 'Sponsors' | 'Patients')[]> = {
+  'Clinical leadership': ['Investigators'],
+  Transparency: ['Investigators', 'Sponsors'],
+  Compliance: ['Investigators', 'Sponsors', 'Patients'],
+  'Operational excellence': ['Investigators', 'Sponsors'],
+  'Patients at the center': ['Patients'],
+  'Long-term partnership': ['Investigators', 'Sponsors'],
+};
+
+// TODO: review these answers before launch.
+export const faqs = [
+  {
+    q: 'What does a Site Management Organization do?',
+    a: 'We run the operational side of clinical trials: finding studies, feasibility, budgets and contracts, regulatory start-up, recruitment, daily study management and closeout. Investigators stay focused on patients and science.',
+  },
+  {
+    q: 'Who keeps medical oversight of the study?',
+    a: 'You do. Medical judgment and investigator obligations always stay with the Principal Investigator. We handle the operations around them, and each role is set out in writing.',
+  },
+  {
+    q: 'How do you handle compliance?',
+    a: 'FDA regulations, Good Clinical Practice, IRB oversight, HIPAA, protocol requirements, financial disclosure and record retention are built into every workflow, with organized documentation from day one.',
+  },
+  {
+    q: 'How long does onboarding take?',
+    a: 'About four weeks: an assessment in week 1, due diligence in weeks 1 to 2, agreements in weeks 2 to 3, and operational setup in weeks 3 to 4.',
+  },
+  {
+    q: 'Which study areas do you work in?',
+    a: 'Our current focus is alopecia, vitiligo, eczema, acne and psoriasis, with room to grow into new protocols and therapeutic areas together with our investigators.',
+  },
+  {
+    q: 'How does the partnership work financially?',
+    a: 'Roles, costs and responsibilities are agreed up front and put in writing, so there are no surprises. We walk you through the model during the assessment.',
+  },
+];
+
+// Images and videos. Leave empty to show a labeled placeholder; add a path (e.g. '/images/hero.jpg'
+// placed in /public/images) or a .mp4/.webm file to show the real asset.
+export const media = {
+  hero: '', // full-bleed hero background, 2880 × 1800, photo or looping video
+  aboutPortrait: '', // portrait card in Who we are, 840 × 1120
+  aboutSite: '', // site or team photo in Who we are, 840 × 600
+  teamMember: '', // team member portrait in For investigators, 600 × 640
+  investigatorSite: '', // wide image behind the onboarding card, 1120 × 1250
+  services: '', // first service panel background, 1060 × 1200
+  why: ['', '', '', ''], // one image per Why partner slide, 680 × 880
+};
