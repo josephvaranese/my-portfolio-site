@@ -7,14 +7,14 @@ export const site = {
   name: '360 Research Partners',
   tagline: 'Strong clinical leadership, professional research operations.',
   description:
-    'A Site Management Organization (SMO) that runs clinical research operations with qualified Principal Investigators and sites.',
+    'A Site Management Organization (SMO) that runs clinical research operations with qualified Principal Investigators (PIs) and research sites.',
   vision:
     'Strong clinical leadership plus professional research operations: a partnership built to last and to scale.',
   contact: {
     email: 'info@360researchpartners.com', // TODO: confirm address
     phone: '', // TODO: add main phone, e.g. '+1 (555) 000-0000'
     location: '[City, State]', // TODO: add city and state
-    hours: 'Monday to Friday, 9 AM to 5 PM', // TODO: confirm hours and time zone
+    hours: 'Monday to Friday, 9 AM to 5 PM CT', // TODO: confirm hours
   },
   linkedin: '', // TODO: add LinkedIn URL if available
 };
@@ -64,7 +64,7 @@ export const phases = [
   { phase: 'Activate', us: 'Start-up activities', pi: 'Investigator requirements' },
   { phase: 'Recruit', us: 'Recruitment operations', pi: 'Medical eligibility' },
   { phase: 'Conduct', us: 'Daily operations', pi: 'Medical oversight' },
-  { phase: 'Close', us: 'Closeout activities', pi: 'Investigator obligations' },
+  { phase: 'Closeout', us: 'Closeout activities', pi: 'Investigator obligations' },
 ];
 
 export const piValue = [
