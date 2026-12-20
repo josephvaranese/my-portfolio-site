@@ -7,7 +7,7 @@ import { T, SANS, SERIF, EASE, baseCss, BENTO_CSS, createReveal, useInView, Arro
 
 /* ---------- content ---------- */
 const c = site.contact
-const tel = c.phone.replace(/[^\d+]/g, '')
+const tel = `+1${c.phone.replace(/\D/g, '')}`
 const mail = (subject: string) => `mailto:${c.email}?subject=${encodeURIComponent(subject)}`
 const BRAND = { name: site.name, note: 'Investigators, sponsors and CROs: tell us about your site or study and we will get back to you within one business day.' }
 // TODO: confirm the one-business-day reply promise above.
