@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/olea/Hero';
+import About from '../components/olea/About';
+import Featured from '../components/olea/Featured';
+import Treatments from '../components/olea/Treatments';
+import Formulas from '../components/olea/Formulas';
+import Testimonial from '../components/olea/Testimonial';
+import Faq from '../components/olea/Faq';
+import Footer from '../components/olea/Footer';
+---
+<Base>
+  <main id="main">
+    <Hero client:load />
+    <About client:visible />
+    <Featured client:visible />
+    <Treatments client:visible />
+    <Formulas client:visible />
+    <Testimonial client:visible />
+    <Faq client:visible />
+  </main>
+  <Footer client:visible />
+</Base>

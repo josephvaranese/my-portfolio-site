@@ -1,0 +1,66 @@
+---
+import '@fontsource-variable/dm-sans';
+import '@fontsource-variable/source-serif-4';
+import '../styles/global.css';
+import { site } from '../data/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title = `${site.name} | ${site.tagline}`, description = site.description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <noscript><style>[data-anim]{opacity:1!important;transform:none!important;filter:none!important}</style></noscript>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#183d3b" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta name="twitter:card" content="summary" />
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: site.name,
+      description: site.description,
+      url: Astro.site?.toString(),
+      email: site.contact.email,
+    })} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to main content</a>
+    <slot />
+    <script>
+      // Reveal on scroll. Items that enter together are staggered 80ms apart (max 6 steps),
+      // so a row of cards comes in one after another instead of all at once.
+      const els = document.querySelectorAll('.reveal');
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries
+            .filter((e) => e.isIntersecting)
+            .forEach((e, i) => {
+              const el = e.target;
+              el.style.setProperty('--reveal-delay', `${Math.min(i, 6) * 80}ms`);
+              el.classList.add('is-in');
+              io.unobserve(el);
+              // Drop the delay afterwards so hover and focus transitions stay instant.
+              el.addEventListener('transitionend', () => el.style.removeProperty('--reveal-delay'), { once: true });
+            });
+        }, { rootMargin: '0px 0px -8% 0px' });
+        els.forEach((el) => io.observe(el));
+      } else {
+        els.forEach((el) => el.classList.add('is-in'));
+      }
+    </script>
+  </body>
+</html>
