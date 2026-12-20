@@ -14,9 +14,9 @@ const HEAD = {
 }
 const AREAS = { label: 'Current study areas', title: 'Five study areas today, with room to grow' }
 const ONBOARD = { label: 'Your onboarding', title: 'About 4 weeks' }
-// TODO: replace with a real team member, their role and a line in their own words.
+// TODO: add Dr. Gonzalez's role and a line in her own words.
 const TEAM = {
-  name: '[Team member name]',
+  name: 'Dr. Mercedes E. Gonzalez',
   role: '[Role, e.g. Director of clinical operations]',
   quote: '“[A short line from your team, in their own words.]”',
   cta: { label: 'Become an affiliated investigator', href: '#contact' },
@@ -84,7 +84,7 @@ export default function Featured() {
 
             <div className="b-tile b-paper" style={{ gridColumn: 'span 5', padding: 0, viewTransitionName: 'feat-team' }}>
               <div style={{ position: 'relative', height: 300 }}>
-                <Media className={`${P}-zoom`} src={media.teamMember} label="Team member portrait" size="1000 × 600" tone="dark" position="center top" />
+                <Media className={`${P}-zoom`} src={media.teamMember} label="Portrait of Dr. Gonzalez" size="1000 × 600" tone="dark" position="center top" />
               </div>
               <div style={{ padding: '8px 36px 36px', display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' }}>
                 <h3 className="b-title">{TEAM.name}</h3>
