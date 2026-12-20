@@ -14,7 +14,7 @@ const HEAD = {
 }
 const AREAS = { label: 'Current study areas', title: 'Five study areas today, with room to grow' }
 const ONBOARD = { label: 'Your onboarding', title: 'About 4 weeks' }
-// TODO: add Dr. Gonzalez's role and a line in her own words.
+// TODO: add Dr. Gonzalez's role and a line in their own words.
 const TEAM = {
   name: 'Dr. Mercedes E. Gonzalez',
   role: '[Role, e.g. Director of clinical operations]',
