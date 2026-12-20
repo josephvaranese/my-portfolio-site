@@ -129,7 +129,7 @@ export function ArrowButton({ P, label, href, tone = 'dark' }: { P: string; labe
 }
 
 /** The 360 mark: a hub with six nodes on a ring. One node in clay. */
-export function RingMark({ size = 34, color = 'currentColor', accent = T.accent, spin = false }: { size?: number; color?: string; accent?: string; spin?: boolean }) {
+export function RingMark({ size = 34, color = 'currentColor', accent = T.accent, spin = false, label }: { size?: number; color?: string; accent?: string; spin?: boolean; label?: string }) {
   const nodes = Array.from({ length: 6 }, (_, i) => {
     const a = (i / 6) * Math.PI * 2 - Math.PI / 2
     return { x: 17 + 12 * Math.cos(a), y: 17 + 12 * Math.sin(a) }
@@ -142,7 +142,10 @@ export function RingMark({ size = 34, color = 'currentColor', accent = T.accent,
           <circle key={i} cx={n.x} cy={n.y} r={i === 1 ? 2.6 : 2} fill={i === 1 ? accent : color} />
         ))}
       </g>
-      <circle cx="17" cy="17" r="5" fill={color} />
+      <circle cx="17" cy="17" r={label ? 8.6 : 5} fill={color} />
+      {label && (
+        <text x="17" y="17" textAnchor="middle" dominantBaseline="central" fill={T.deep} style={{ font: `600 6.4px ${SERIF}`, letterSpacing: '-0.02em' }}>{label}</text>
+      )}
     </svg>
   )
 }

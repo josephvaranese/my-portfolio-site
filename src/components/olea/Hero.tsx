@@ -46,11 +46,11 @@ ${baseCss(P)}
 @media (prefers-reduced-motion:reduce){.${P}-bg,.${P}-scroll,.${P}-dot::after{animation:none}}
 `
 
-function Brand({ size = 18 }: { size?: number }) {
+function Brand({ size = 23 }: { size?: number }) {
   return (
     <a href="#top" style={{ display: 'flex', alignItems: 'center', gap: 12, color: '#fff' }}>
-      <RingMark size={size + 16} accent={T.accentSoft} />
-      <span style={{ font: `500 ${size}px/150% ${SERIF}` }}>{site.name}</span>
+      <RingMark size={Math.round(size * 2.6)} accent={T.accentSoft} label="360" />
+      <span style={{ font: `500 ${size}px/130% ${SERIF}` }}>{site.name}</span>
     </a>
   )
 }
@@ -77,7 +77,7 @@ function HeroDesktop({ width, height }: { width: number; height: number }) {
       <div style={{ position: 'absolute', left: 0, top: 0, width: vw, height: vh, transform: `scale(${s})`, transformOrigin: 'top left' }}>
 
         {/* top row: brand + nav */}
-        <header style={{ ...at(40, 24, vw - 80, 52), display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <header style={{ ...at(40, 20, vw - 80, 64), display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Reveal delay={0}><Brand /></Reveal>
           <Reveal delay={120}>
             <nav aria-label="Main" style={{ display: 'flex', alignItems: 'center', gap: 4, padding: 5, borderRadius: 12, background: 'rgba(255,255,255,0.14)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}>
@@ -131,7 +131,7 @@ function HeroMobile() {
 
       <header style={{ position: 'relative', zIndex: 2, padding: '16px 20px 0' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Brand size={16} />
+          <Brand size={19} />
           <button
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
@@ -142,7 +142,7 @@ function HeroMobile() {
             <span /><span /><span />
           </button>
         </div>
-        <div className={`${P}-drop ${open ? 'is-open' : ''}`} style={{ position: 'absolute', left: 20, right: 20, top: 60 }}>
+        <div className={`${P}-drop ${open ? 'is-open' : ''}`} style={{ position: 'absolute', left: 20, right: 20, top: 70 }}>
           <div style={{ overflow: 'hidden' }}>
             <nav aria-label="Main" style={{ marginTop: 10, padding: 8, borderRadius: 14, background: 'rgba(16,40,38,.82)', backdropFilter: 'blur(14px)', display: 'flex', flexDirection: 'column' }}>
               {nav.map((l) => (
